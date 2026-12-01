@@ -1,0 +1,12 @@
+.env
+backend/config/config.local.php
+backend/vendor/
+frontend/node_modules/
+frontend/dist/
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backend/storage/logs/
+*.log
+.vscode/
+Thumbs.db
+.DS_Store
