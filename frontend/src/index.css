@@ -102,3 +102,41 @@ nav a.active {
   font-size: 0.9rem;
   border-top: 1px solid #ddd;
 }
+
+/* obrasci */
+.obrazac {
+  max-width: 400px;
+}
+
+.polje {
+  margin-bottom: 14px;
+}
+
+.polje label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.polje input {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #767676;
+  border-radius: 4px;
+}
+
+.polje input[aria-invalid='true'] {
+  border: 2px solid #b00020;
+}
+
+.greska {
+  margin: 4px 0 0;
+  color: #b00020;
+}
+
+button.gumb {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
