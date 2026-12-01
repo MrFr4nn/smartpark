@@ -180,3 +180,42 @@ button.gumb {
 .kartica h2 {
   font-size: 1.15rem;
 }
+
+/* obavijesti i detalji */
+.popis {
+  display: grid;
+  gap: 12px;
+}
+
+.meta {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.slika {
+  max-width: 100%;
+  height: auto;
+}
+
+.stranicenje {
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+button.gumb:disabled {
+  background: #767676;
+  cursor: not-allowed;
+}
+
+.tablica {
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.tablica th,
+.tablica td {
+  padding: 8px 14px;
+  text-align: left;
+  border: 1px solid #ddd;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Karta from '../components/Karta'
 import { dohvatiParkiralista } from '../api/parkiralista'
 import type { Parkiraliste } from '../api/parkiralista'
@@ -64,7 +65,7 @@ function ParkiralistaStranica() {
           <div className="kartice">
             {prikazana.map((p) => (
               <article key={p.id} className="kartica">
-                <h2>{p.naziv}</h2>
+                <h2><Link to={`/parkiralista/${p.id}`}>{p.naziv}</Link></h2>
                 <p>{p.adresa}, {p.grad}</p>
                 <p>Radno vrijeme: {p.radi_od} – {p.radi_do}</p>
               </article>

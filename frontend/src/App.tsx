@@ -6,6 +6,9 @@ import UIzradi from './pages/UIzradi'
 import Parkiralista from './pages/Parkiralista'
 import Prijava from './pages/Prijava'
 import Registracija from './pages/Registracija'
+import Obavijesti from './pages/Obavijesti'
+import ObavijestDetalji from './pages/ObavijestDetalji'
+import ParkiralisteDetalji from './pages/ParkiralisteDetalji'
 
 function App() {
   return (
@@ -13,7 +16,9 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Pocetna />} />
         <Route path="/parkiralista" element={<Parkiralista />} />
-        <Route path="/obavijesti" element={<UIzradi naslov="Obavijesti" />} />
+        <Route path="/parkiralista/:id" element={<ParkiralisteDetalji />} />
+        <Route path="/obavijesti" element={<Obavijesti />} />
+        <Route path="/obavijesti/:id" element={<ObavijestDetalji />} />
         <Route path="/o-projektu" element={<OProjektu />} />
         <Route path="/prijava" element={<Prijava />} />
         <Route path="/registracija" element={<Registracija />} />
