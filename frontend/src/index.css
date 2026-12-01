@@ -1,0 +1,104 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #f5f6f7;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.okvir {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+main {
+  flex: 1;
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+
+.zaglavlje {
+  background: #1f4e79;
+}
+
+.zaglavlje-sadrzaj {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.zaglavlje a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+nav a {
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+nav a:hover,
+nav a.active {
+  background: #163a5a;
+  text-decoration: underline;
+}
+
+.zaglavlje a:focus-visible {
+  outline: 3px solid #ffd54a;
+}
+
+.gumb {
+  display: inline-block;
+  padding: 10px 16px;
+  color: #fff;
+  background: #1f4e79;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.kartice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.kartica {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 0 16px;
+}
+
+.podnozje {
+  padding: 12px 0;
+  font-size: 0.9rem;
+  border-top: 1px solid #ddd;
+}
