@@ -10,3 +10,7 @@ Web-aplikacija za pametno upravljanje parkirališnim mjestima.
 ## Lokalna konfiguracija
 Kopirati `backend/config/config.example.php` u `backend/config/config.local.php`
 i upisati lozinku lokalnog korisnika baze.
+
+
+## Korištenje AI alata
+Claude je korišten kao pomoć pri planiranju i izradi sheme baze, testnih podataka te dijelove koda za dizajn.
