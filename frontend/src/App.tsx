@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import Pocetna from './pages/Pocetna'
 import OProjektu from './pages/OProjektu'
 import UIzradi from './pages/UIzradi'
+import Parkiralista from './pages/Parkiralista'
 import Prijava from './pages/Prijava'
 import Registracija from './pages/Registracija'
 
@@ -11,7 +12,7 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Pocetna />} />
-        <Route path="/parkiralista" element={<UIzradi naslov="Parkirališta" />} />
+        <Route path="/parkiralista" element={<Parkiralista />} />
         <Route path="/obavijesti" element={<UIzradi naslov="Obavijesti" />} />
         <Route path="/o-projektu" element={<OProjektu />} />
         <Route path="/prijava" element={<Prijava />} />

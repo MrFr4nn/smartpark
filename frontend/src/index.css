@@ -140,3 +140,43 @@ button.gumb {
   border: 0;
   cursor: pointer;
 }
+
+/* parkiralista */
+.napomena {
+  padding: 8px 12px;
+  background: #fff4ce;
+  border: 1px solid #d9b94a;
+  border-radius: 4px;
+}
+
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.filtri .polje {
+  flex: 1;
+  min-width: 220px;
+}
+
+.polje select {
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 4px;
+}
+
+.karta {
+  height: 380px;
+  border: 1px solid #ddd;
+  /* zadrzava slojeve karte ispod ostatka stranice */
+  position: relative;
+  z-index: 0;
+}
+
+.kartica h2 {
+  font-size: 1.15rem;
+}
