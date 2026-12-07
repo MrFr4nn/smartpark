@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartpark.local/schemas/rezervacija.schema.json",
+  "title": "Nova rezervacija",
+  "description": "Tijelo zahtjeva POST /api/v1/rezervacije. Ako mjesto_id nije poslan, poslužitelj dodjeljuje prvo slobodno mjesto (po želji zadanog tipa).",
+  "type": "object",
+  "required": ["parkiraliste_id", "pocetak", "kraj"],
+  "additionalProperties": false,
+  "properties": {
+    "parkiraliste_id": {
+      "description": "ID parkirališta",
+      "type": "integer",
+      "minimum": 1
+    },
+    "mjesto_id": {
+      "description": "ID odabranog parkirnog mjesta (opcionalno)",
+      "type": "integer",
+      "minimum": 1
+    },
+    "tip": {
+      "description": "Tip mjesta kad se mjesto dodjeljuje automatski (opcionalno)",
+      "type": "string",
+      "enum": ["standardno", "invalidsko", "elektricno"]
+    },
+    "pocetak": {
+      "description": "Početak termina, lokalno vrijeme (Europe/Zagreb), npr. 2026-12-10T09:00",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$"
+    },
+    "kraj": {
+      "description": "Kraj termina, lokalno vrijeme (Europe/Zagreb), npr. 2026-12-10T11:00",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?$"
+    }
+  }
+}
