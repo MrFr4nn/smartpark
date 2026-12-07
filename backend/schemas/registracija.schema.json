@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartpark.local/schemas/registracija.schema.json",
+  "title": "Registracija korisnika",
+  "description": "Tijelo zahtjeva POST /api/v1/auth/registracija. Dodatna polja (npr. uloga) dopuštena su, ali ih poslužitelj zanemaruje: registracija uvijek daje ulogu korisnik.",
+  "type": "object",
+  "required": ["ime", "prezime", "email", "lozinka"],
+  "properties": {
+    "ime": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "prezime": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "email": { "type": "string", "minLength": 3, "maxLength": 190 },
+    "lozinka": { "type": "string", "minLength": 8, "maxLength": 72 }
+  }
+}
