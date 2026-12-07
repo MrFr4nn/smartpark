@@ -635,7 +635,7 @@ CMS rute koriste radnik (samo **vlastite** obavijesti) i administrator (sve). CM
 { "status": "nacrt", "autor_id": 2, "kategorija_id": 1, "parkiraliste_id": 1, "stvoreno": "2026-12-08T09:00:00+01:00", "objavljeno": null }
 ```
 
-**Sanitizacija HTML-a:** `sadrzaj` iz uređivača obogaćenog teksta prolazi kroz HTMLPurifier. Dopušteni su `p, br, strong, b, em, i, u, s, ul, ol, li, h2, h3, h4, blockquote` i `a[href]` (samo `http`, `https` i `mailto`; poveznice dobivaju `rel="noopener noreferrer"`). Sve ostalo se uklanja: `script`, `style`, `on*` atributi, `javascript:` poveznice. Odgovor vraća sanitizirani sadržaj.
+**Sanitizacija HTML-a:** `sadrzaj` iz uređivača obogaćenog teksta prolazi kroz HTMLPurifier. Dopušteni su `p, br, strong, b, em, i, u, s, ul, ol, li, h2, h3, h4, blockquote` i `a[href]` (samo poveznice `http`, `https` i `mailto`). Sve ostalo se uklanja: `script`, `style`, `on*` atributi, `javascript:` poveznice. Odgovor vraća sanitizirani sadržaj.
 
 ### `GET /cms/obavijesti`
 Ovlast: radnik (vlastite), administrator (sve).
@@ -794,7 +794,7 @@ Razdoblja najveće potražnje, prema ulascima vozila i početcima rezervacija.
   "meta": { "od": "2026-11-08", "do": "2026-12-08" }
 }
 ```
-`po_satima` uvijek ima 24 elementa (0–23), a `po_danima` 7 elemenata (1 = ponedjeljak).
+`po_satima` uvijek ima 24 elementa (0–23), a `po_danima` 7 elemenata (1 = ponedjeljak). Ako u razdoblju nema ulazaka ni rezervacija, `najveca_potraznja` je `null`.
 
 ---
 
