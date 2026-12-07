@@ -1,0 +1,4 @@
+# Ako je repozitorij unutar htdocs, ništa osim backend/public ne smije biti dostupno preko weba
+# (konfiguracija, izvorni kod, uploadi, logovi). backend/public/.htaccess ovo poništava za javnu mapu.
+Require all denied
+Options -Indexes

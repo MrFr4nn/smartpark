@@ -10,3 +10,4 @@ backend/storage/logs/
 .vscode/
 Thumbs.db
 .DS_Store
+backend/storage/cache/
