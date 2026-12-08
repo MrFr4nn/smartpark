@@ -1,12 +1,13 @@
-# Testiranje backenda
+# Testiranje
 
 Testirano 8. 12. 2026. na lokalnoj instalaciji: Windows 11, PHP 8.2.12 (XAMPP), MariaDB 10.4.32, ugrađeni PHP poslužitelj (`composer serve`). Baza je napravljena iz `schema.sql` i `seed.sql`.
 
-Testiranje ima tri dijela:
+Testiranje ima četiri dijela:
 
 1. **Unit testovi (PHPUnit):** čista poslovna logika bez baze i mreže.
 2. **Provjera JSON Scheme:** valjani i nevaljani primjer podataka.
 3. **HTTP scenariji:** stvarni zahtjevi prema pokrenutom API-ju i bazi.
+4. **Ručni scenariji frontenda:** provjera stranica u pregledniku, uz pokrenut backend i bazu (odjeljak 4).
 
 ## 1. Unit testovi
 
@@ -182,3 +183,73 @@ Usput je iz svih odgovora uklonjeno zaglavlje `X-Powered-By`, koje je otkrivalo 
 - Za vrijeme scenarija u `backend/storage/logs` nije zapisana nijedna greška poslužitelja (500).
 - Ranija ručna provjera s namjerno pogrešnom lozinkom baze: API je vratio generičku poruku 500 bez SQL-a, putanja i lozinke. U logu se lozinka također ne pojavljuje, jer su argumenti iznimki isključeni (`zend.exception_ignore_args`).
 - Nepoznata ruta vraća 404, a pogrešna metoda vraća 405 sa zaglavljem `Allow`. Neispravan JSON daje 400 NEISPRAVAN_JSON, a krivi `Content-Type` daje 415.
+
+## 4. Ručni scenariji frontenda
+
+Testirano u pregledniku na `http://localhost:5173`, uz backend na `localhost:8000` i bazu iz `seed.sql`. Prijava je kao jedan od testnih računa (`admin@example.test`, `radnik1@example.test`, `korisnik1@example.test`). Lozinka testnih računa nije zapisana u repozitoriju. Oznaka „da” u stupcu Prolaz znači da je dobiveni rezultat jednak očekivanom.
+
+### 4.1 Javni dio (posjetitelj)
+
+| # | Scenarij | Očekivani rezultat | Prolaz |
+|---|---|---|---|
+| F1 | Popis parkirališta s kartom | Prikazani popis i karta s markerom za svako parkiralište; klik na marker otvara naziv | da |
+| F2 | Detalji parkirališta | Adresa, radno vrijeme, broj mjesta, cijena, karta s markerom | da |
+| F3 | Vremenska prognoza na detaljima (Open-Meteo) | Prikazani temperatura, oborine, vjetar, vrijeme dohvata i izvor; drugi zahtjev unutar 30 min ima isto vrijeme dohvata (podaci iz baze) | da |
+| F4 | Javni popis i detalji obavijesti | Prikazuju se samo objavljene obavijesti | da |
+| F5 | Pretraga obavijesti bez rezultata | Poruka da nema rezultata | da |
+| F6 | Otvaranje `/cms/obavijesti` bez prijave | Preusmjeravanje na prijavu; nakon prijave povratak na traženu stranicu | da |
+| F7 | Registracija s nevaljanim podacima | Poruke uz polja (ime, e-mail, lozinka) | da |
+| F8 | Prijava s pogrešnom lozinkom | Poruka da su podaci pogrešni, bez otkrivanja koji je podatak kriv | da |
+
+### 4.2 Korisnik (`korisnik1`)
+
+| # | Scenarij | Očekivani rezultat | Prolaz |
+|---|---|---|---|
+| F9 | Rezervacija s početkom u prošlosti | Poruka da početak mora biti u budućnosti | da |
+| F10 | Rezervacija bez odabranog mjesta | „Odaberite parkirno mjesto.” | da |
+| F11 | Rezervacija izvan radnog vremena parkirališta | Poruka da je termin izvan radnog vremena | da |
+| F12 | Rezervacija valjanog termina | „Rezervacija je spremljena.”, procjena cijene prikazana prije slanja | da |
+| F13 | Rezervacija zauzetog termina (preklapanje) | Poruka s poslužitelja (409), rezervacija se ne sprema | da |
+| F14 | Moj račun: pregled rezervacija, povijesti i troškova | Prikazani rezervacije, parkiranja s iznosima i ukupni troškovi | da |
+| F15 | Otkazivanje buduće rezervacije | Potvrda, zatim „Rezervacija je otkazana.”; gumb nestaje | da |
+| F16 | Promjena imena i prezimena | „Podaci su spremljeni.”, novo ime odmah u zaglavlju | da |
+| F17 | Promjena lozinke s pogrešnom trenutnom lozinkom | Poruka greške, lozinka nije promijenjena | da |
+| F18 | Promjena lozinke s ispravnom trenutnom lozinkom, zatim ponovna promjena | „Lozinka je promijenjena.”; i druga promjena prolazi (osvježen CSRF token) | da |
+| F19 | Otvaranje `/evidencija` kao korisnik | „Nemate ovlasti” | da |
+
+### 4.3 Radnik (`radnik1`)
+
+| # | Scenarij | Očekivani rezultat | Prolaz |
+|---|---|---|---|
+| F20 | Ulaz vozila bez registracije | Poruka o validaciji uz polje registracije | da |
+| F21 | Ulaz vozila bez rezervacije na slobodno mjesto | „Ulaz vozila je evidentiran.”, vozilo u popisu vozila na parkiralištima | da |
+| F22 | Izlaz vozila | Prikazan iznos za naplatu prema cjeniku (do 1 h = 1 sat); vozilo nestaje s popisa | da |
+| F23 | Ulaz vozila s rezervacijom | Popis aktivnih rezervacija za odabir | da |
+| F24 | CMS: nova obavijest (nacrt), uređivač teksta, slika, objava, povlačenje | Obavijest je javno vidljiva samo dok je objavljena; slika se može zamijeniti i ukloniti | da |
+| F25 | CMS: brisanje obavijesti | Potvrda, zatim obavijest nestaje s popisa | da |
+| F26 | Radnik otvara `/admin/parkiralista` | „Nemate ovlasti” | da |
+
+### 4.4 Administrator (`admin`)
+
+| # | Scenarij | Očekivani rezultat | Prolaz |
+|---|---|---|---|
+| F27 | Kategorije: brisanje kategorije s obavijestima | Poruka da je kategorija u uporabi (409), kategorija ostaje | da |
+| F28 | Korisnici: promjena uloge i deaktivacija | Spremljeno; vlastiti račun se ne može deaktivirati | da |
+| F29 | Statistika: zadano razdoblje (30 dana) | Najzauzetija parkirališta, prihodi, vršna razdoblja | da |
+| F30 | Statistika: razdoblje bez podataka; „do” ranije od „od” | Poruka da nema podataka; poruka o neispravnom rasponu | da |
+| F31 | Novo parkiralište s praznim poljima i s krajem radnog vremena prije početka | Poruke validacije uz polja | da |
+| F32 | Novo parkiralište s valjanim podacima | Parkiralište stvoreno, otvara se stranica za uređivanje | da |
+| F33 | Dodavanje mjesta; ponovno dodavanje iste oznake | „Mjesto je dodano.”; poruka da oznaka već postoji (409) | da |
+| F34 | Deaktivacija i aktivacija mjesta | Stanje mjesta se mijenja | da |
+| F35 | Dodavanje cjenika; dodavanje drugog cjenika s kasnijim početkom | Prethodnom cjeniku „Vrijedi do” postaje početak novog | da |
+| F36 | Deaktivacija parkirališta bez vozila i rezervacija | Parkiralište nestaje iz javnog popisa, u administraciji piše „deaktivirano”; aktivacija ga vraća | da |
+| F37 | Deaktivacija parkirališta s aktivnim rezervacijama ili vozilima | Poruka da se ne može deaktivirati (409 PARKIRALISTE_U_UPORABI) | da |
+| F38 | Sve rezervacije: filtri status, parkiralište, datumi | Popis se sužava; filtri ostaju u adresi | da |
+| F39 | Administrator otkazuje tuđu aktivnu rezervaciju | „Rezervacija je otkazana.”, zapis u dnevniku | da |
+| F40 | Dnevnik aktivnosti s filtrom vrste zapisa | Vide se radnje (stvaranje parkirališta, cjenika, mjesta), od najnovije | da |
+
+### 4.5 Prikaz na mobitelu
+
+Stranice popisa, obrazaca i tablica provjerene su u širini 375 px: nema vodoravnog klizanja stranice, a široke tablice se klize unutar vlastitog okvira.
+
+Stranice: `/racun`, `/parkiralista/1/rezervacija`, `/evidencija`, `/admin/statistika`, `/admin/parkiralista`, `/admin/rezervacije`, `/admin/dnevnik`.
