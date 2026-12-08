@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Polje from '../components/Polje'
 import { prijavi } from '../api/auth'
 import { useKorisnik } from '../utils/korisnik'
@@ -8,12 +8,13 @@ import { provjeriPrijavu } from '../utils/validacija'
 function Prijava() {
   const { postaviKorisnika } = useKorisnik()
   const navigiraj = useNavigate()
+  const povratak = (useLocation().state as { povratak?: string } | null)?.povratak ?? '/'
   const { vrijednosti, greske, poruka, salje, promjena, posalji } = useObrazac(
     { email: '', lozinka: '' },
     provjeriPrijavu,
     async ({ email, lozinka }) => {
       postaviKorisnika(await prijavi(email, lozinka))
-      navigiraj('/')
+      navigiraj(povratak, { replace: true })
       return ''
     },
   )

@@ -7,7 +7,7 @@ function Layout() {
   const navigiraj = useNavigate()
 
   async function odjava() {
-    await odjavi().catch(() => {}) 
+    await odjavi().catch(() => {}) // i ako sesija vec istekla, korisnik je odjavljen
     postaviKorisnika(null)
     navigiraj('/')
   }
@@ -35,6 +35,19 @@ function Layout() {
             )}
           </nav>
         </div>
+        {(korisnik?.uloga === 'radnik' || korisnik?.uloga === 'administrator') && (
+          <div className="okvir">
+            <nav aria-label="Upravljanje" className="podizbornik">
+              <NavLink to="/cms/obavijesti">Uređivanje obavijesti</NavLink>
+              {korisnik.uloga === 'administrator' && (
+                <>
+                  <NavLink to="/admin/kategorije">Kategorije</NavLink>
+                  <NavLink to="/admin/korisnici">Korisnici</NavLink>
+                </>
+              )}
+            </nav>
+          </div>
+        )}
       </header>
 
       <main className="okvir">
@@ -42,7 +55,7 @@ function Layout() {
       </main>
 
       <footer className="podnozje">
-        <div className="okvir"></div>
+        <div className="okvir">SmartPark – projekt na Tehničkom veleučilištu u Zagrebu</div>
       </footer>
     </>
   )

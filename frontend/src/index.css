@@ -224,3 +224,100 @@ button.gumb:disabled {
   text-align: left;
   border: 1px solid #ddd;
 }
+
+/* poruke i radnje */
+.uspjeh,
+.neuspjeh {
+  padding: 8px 12px;
+  border: 1px solid;
+  border-radius: 4px;
+}
+
+.uspjeh {
+  background: #e6f4ea;
+  border-color: #2e7d32;
+}
+
+.neuspjeh {
+  background: #fdecee;
+  border-color: #b00020;
+  color: #8a0019;
+}
+
+.gumbi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.gumb.opasno {
+  background: #9b1c1c;
+}
+
+button.gumb.opasno:disabled {
+  background: #767676;
+}
+
+.podizbornik {
+  padding: 8px 0;
+  font-size: 0.95rem;
+  border-top: 1px solid #4a729a;
+}
+
+/* siroke tablice pomicu se unutar vlastitog okvira */
+.tablica-okvir {
+  overflow-x: auto;
+}
+
+.tablica {
+  margin-bottom: 16px;
+}
+
+/* uredivac teksta */
+.obrazac.siroki {
+  max-width: 700px;
+}
+
+.oznaka {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.alatna-traka {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.alatna-traka button {
+  padding: 4px 10px;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.alatna-traka button[aria-pressed='true'] {
+  color: #fff;
+  background: #1f4e79;
+}
+
+.urednik-tekst {
+  min-height: 160px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 4px;
+}
+
+.slika.pregled {
+  max-height: 220px;
+}
+
+.zaglavlje nav span {
+  padding: 6px 10px;
+  color: #fff;
+}
