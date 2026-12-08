@@ -3,8 +3,6 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { ApiGreska } from '../api/klijent'
 import type { Greske } from './validacija'
 
-// zajednicka logika za prijavu i registraciju:
-// provjera u pregledniku, zatim slanje posluzitelju i prikaz njegovih gresaka uz polja
 export function useObrazac<T extends Record<string, string>>(
   pocetno: T,
   provjeri: (vrijednosti: T) => Greske,

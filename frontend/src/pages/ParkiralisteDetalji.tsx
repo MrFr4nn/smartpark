@@ -6,7 +6,6 @@ import { useDohvat } from '../utils/useDohvat'
 
 const euro = new Intl.NumberFormat('hr-HR', { style: 'currency', currency: 'EUR' })
 
-// Open-Meteo preko vlastitog API-ja; uz spremljene podatke prikazuje se vrijeme zadnjeg dohvata
 function Prognoza({ id }: { id: number }) {
   const dohvat = useCallback(() => dohvatiPrognozu(id), [id])
   const { podaci: v, greska, ucitavanje } = useDohvat(dohvat)

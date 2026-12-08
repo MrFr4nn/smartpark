@@ -35,7 +35,6 @@ function Karta({ parkiralista }: { parkiralista: Parkiraliste[] }) {
       karta.fitBounds(L.latLngBounds(tocke), { padding: [30, 30], maxZoom: 15 })
     }
 
-    // ciscenje kad se komponenta ukloni ili se podaci promijene
     return () => {
       karta.remove()
     }

@@ -6,13 +6,11 @@ type Stanje<T> = {
   greska: boolean
 }
 
-// Zajednicko ucitavanje podataka: ucitavanje, greska i rezultat.
-// Funkciju "dohvat" treba omotati u useCallback (ili definirati izvan komponente).
 export function useDohvat<T>(dohvat: () => Promise<T>) {
   const [stanje, setStanje] = useState<Stanje<T>>({ izvor: null, podaci: null, greska: false })
 
   useEffect(() => {
-    let odbaceno = false // zanemaruje odgovor starog zahtjeva
+    let odbaceno = false 
 
     dohvat()
       .then((podaci) => {

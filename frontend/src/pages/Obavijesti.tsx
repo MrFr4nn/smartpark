@@ -5,7 +5,6 @@ import { dohvatiKategorije, dohvatiObavijesti } from '../api/obavijesti'
 import { useDohvat } from '../utils/useDohvat'
 
 function Obavijesti() {
-  // filtri su u adresi, pa se zadrzavaju nakon povratka s detalja
   const [parametri, setParametri] = useSearchParams()
   const pretraga = parametri.get('q') ?? ''
   const kategorija = parametri.get('kategorija') ?? ''
@@ -27,7 +26,6 @@ function Obavijesti() {
     const novi = new URLSearchParams(parametri)
     if (vrijednost) novi.set(naziv, vrijednost)
     else novi.delete(naziv)
-    // promjena filtra vraca na prvu stranicu
     if (naziv !== 'stranica') novi.delete('stranica')
     setParametri(novi, { replace: true })
   }

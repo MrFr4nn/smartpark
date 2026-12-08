@@ -21,8 +21,7 @@ export type StranicaObavijesti = {
 }
 
 const PO_STRANICI = 5
-
-// Filtriranje i stranicenje obavlja posluzitelj; javni API vraca samo objavljene obavijesti.
+ 
 export async function dohvatiObavijesti(upit: Upit): Promise<StranicaObavijesti> {
   const parametri = new URLSearchParams({ stranica: String(upit.stranica), po_stranici: String(PO_STRANICI) })
   if (upit.pretraga.trim()) parametri.set('pretraga', upit.pretraga.trim())

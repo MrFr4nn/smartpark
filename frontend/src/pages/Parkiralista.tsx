@@ -19,8 +19,6 @@ function ParkiralistaStranica() {
   }, [])
 
   const gradovi = [...new Set(svi.map((p) => p.grad))].sort()
-
-  // useMemo: karta se ne crta ponovno ako se rezultat filtriranja nije mogao promijeniti
   const prikazana = useMemo(() => {
     const pojam = pretraga.trim().toLocaleLowerCase('hr')
     return svi.filter(

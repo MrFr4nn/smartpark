@@ -1,6 +1,3 @@
-// Zajednicki poziv vlastitog API-ja (docs/api.md).
-// Vite proxy salje /api na backend, pa kolacic sesije radi bez CORS-a.
-
 const PREFIKS = '/api/v1'
 
 export class ApiGreska extends Error {
@@ -30,7 +27,6 @@ async function dohvatiCsrfToken(): Promise<string> {
   return csrfToken
 }
 
-// vraca cijelo tijelo odgovora ({ data, meta }), za 204 vraca null
 export async function api<T>(
   metoda: string,
   putanja: string,
@@ -58,7 +54,7 @@ export async function api<T>(
   const json = await odgovor.json().catch(() => null)
   if (!odgovor.ok) {
     const g = json?.greska
-    if (g?.kod === 'CSRF') csrfToken = null // token je istekao, sljedeci zahtjev dohvaca novi
+    if (g?.kod === 'CSRF') csrfToken = null 
     throw new ApiGreska(
       odgovor.status,
       g?.kod ?? 'GRESKA',
@@ -69,7 +65,6 @@ export async function api<T>(
   return json
 }
 
-// za detalje: nepostojeci zapis (404) nije greska, nego null
 export async function dohvatiIliNull<T>(putanja: string): Promise<T | null> {
   try {
     return (await api<T>('GET', putanja)).data

@@ -3,7 +3,6 @@ import KarticaObavijesti from '../components/KarticaObavijesti'
 import { dohvatiObavijesti } from '../api/obavijesti'
 import { useDohvat } from '../utils/useDohvat'
 
-// izdvojeni sadrzaj: tri najnovije obavijesti
 async function dohvatiNajnovije() {
   const rezultat = await dohvatiObavijesti({ pretraga: '', kategorijaId: null, stranica: 1 })
   return rezultat.data.slice(0, 3)

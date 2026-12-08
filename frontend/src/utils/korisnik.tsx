@@ -7,8 +7,6 @@ type Stanje = { korisnik: Korisnik | null; postaviKorisnika: (k: Korisnik | null
 
 const KorisnikKontekst = createContext<Stanje>({ korisnik: null, postaviKorisnika: () => {} })
 
-// Prijavljeni korisnik dostupan svim stranicama. Sesija je u kolacicu,
-// pa se pri ucitavanju aplikacije pita posluzitelj (GET /auth/ja).
 export function KorisnikProvider({ children }: { children: ReactNode }) {
   const [korisnik, postaviKorisnika] = useState<Korisnik | null>(null)
 
@@ -19,7 +17,6 @@ export function KorisnikProvider({ children }: { children: ReactNode }) {
   return <KorisnikKontekst.Provider value={{ korisnik, postaviKorisnika }}>{children}</KorisnikKontekst.Provider>
 }
 
-// oxlint-disable-next-line react/only-export-components
 export function useKorisnik() {
   return useContext(KorisnikKontekst)
 }

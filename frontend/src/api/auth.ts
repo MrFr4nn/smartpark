@@ -8,7 +8,6 @@ export type Korisnik = {
   uloga: 'korisnik' | 'radnik' | 'administrator'
 }
 
-// trenutno prijavljeni korisnik ili null (poziva se pri pokretanju aplikacije)
 export async function dohvatiPrijavljenog(): Promise<Korisnik | null> {
   try {
     return (await api<Korisnik>('GET', '/auth/ja')).data

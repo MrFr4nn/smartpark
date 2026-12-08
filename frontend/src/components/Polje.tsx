@@ -6,7 +6,6 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   greska?: string
 }
 
-// jedno polje obrasca: oznaka, unos i poruka o gresci
 function Polje({ id, oznaka, greska, ...unos }: Props) {
   return (
     <div className="polje">

@@ -1,4 +1,3 @@
-// Provjera u pregledniku pomaze korisniku; posluzitelj mora sve provjeriti ponovno.
 export type Greske = Record<string, string>
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -9,7 +8,6 @@ function provjeriEmail(email: string): string {
   return ''
 }
 
-// uklanja polja bez greske
 function samoGreske(greske: Greske): Greske {
   return Object.fromEntries(Object.entries(greske).filter(([, poruka]) => poruka !== ''))
 }
@@ -30,7 +28,6 @@ export function provjeriRegistraciju(v: {
 }): Greske {
   let lozinka = ''
   if (v.lozinka.length < 8) lozinka = 'Lozinka mora imati najmanje 8 znakova.'
-  // password_hash (bcrypt) koristi samo prva 72 bajta
   else if (new TextEncoder().encode(v.lozinka).length > 72) lozinka = 'Lozinka je preduga.'
 
   let potvrda = ''

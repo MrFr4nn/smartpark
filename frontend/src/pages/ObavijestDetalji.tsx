@@ -30,7 +30,7 @@ function ObavijestDetalji() {
       </p>
       <p><strong>{o.sazetak}</strong></p>
       {o.slika_url && <img className="slika" src={o.slika_url} alt="" />}
-      {/* HTML se cisti prije prikaza; posluzitelj ga takoder mora sanitizirati */}
+      {}
       <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(o.sadrzaj) }} />
     </article>
   )

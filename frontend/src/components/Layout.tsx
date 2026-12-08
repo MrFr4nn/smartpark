@@ -7,7 +7,7 @@ function Layout() {
   const navigiraj = useNavigate()
 
   async function odjava() {
-    await odjavi().catch(() => {}) // i ako sesija vec istekla, korisnik je odjavljen
+    await odjavi().catch(() => {}) 
     postaviKorisnika(null)
     navigiraj('/')
   }
@@ -42,7 +42,7 @@ function Layout() {
       </main>
 
       <footer className="podnozje">
-        <div className="okvir">SmartPark – projekt na Tehničkom veleučilištu u Zagrebu</div>
+        <div className="okvir"></div>
       </footer>
     </>
   )
