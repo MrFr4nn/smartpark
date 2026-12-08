@@ -27,12 +27,15 @@ export type Dostupnost = {
 
 // korisnik dobiva samo svoje rezervacije, radnik i administrator sve (odluku donosi poslužitelj)
 export async function dohvatiRezervacije(
-  upit: { status?: string; stranica?: number; poStranici?: number },
+  upit: { status?: string; stranica?: number; poStranici?: number; parkiralisteId?: string; od?: string; do?: string },
 ): Promise<{ data: Rezervacija[]; meta: Meta }> {
   const parametri = new URLSearchParams({
     stranica: String(upit.stranica ?? 1), po_stranici: String(upit.poStranici ?? 10),
   })
   if (upit.status) parametri.set('status', upit.status)
+  if (upit.parkiralisteId) parametri.set('parkiraliste_id', upit.parkiralisteId)
+  if (upit.od) parametri.set('od', upit.od)
+  if (upit.do) parametri.set('do', upit.do)
   const odgovor = await api<Rezervacija[]>('GET', `/rezervacije?${parametri}`)
   return { data: odgovor.data, meta: odgovor.meta as unknown as Meta }
 }

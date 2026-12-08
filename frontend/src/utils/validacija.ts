@@ -59,3 +59,40 @@ export function provjeriNovuLozinku(v: { trenutna_lozinka: string; nova_lozinka:
     potvrda: v.potvrda && v.potvrda === v.nova_lozinka ? '' : 'Lozinke se ne podudaraju.',
   })
 }
+
+const VRIJEME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+export type PodaciParkiralista = {
+  naziv: string; adresa: string; grad: string
+  geografska_sirina: string; geografska_duzina: string; radi_od: string; radi_do: string
+}
+
+// koordinate se upisuju s tockom ili zarezom (45,8131 i 45.8131)
+export function broj(tekst: string): number {
+  return tekst.trim() === '' ? NaN : Number(tekst.trim().replace(',', '.'))
+}
+
+export function provjeriParkiraliste(v: PodaciParkiralista): Greske {
+  const sirina = broj(v.geografska_sirina)
+  const duzina = broj(v.geografska_duzina)
+  const radnoOk = VRIJEME.test(v.radi_od) && (VRIJEME.test(v.radi_do) || v.radi_do === '24:00')
+  return samoGreske({
+    naziv: v.naziv.trim().length >= 2 ? '' : 'Naziv mora imati najmanje 2 znaka.',
+    adresa: v.adresa.trim() ? '' : 'Upišite adresu.',
+    grad: v.grad.trim() ? '' : 'Upišite grad.',
+    geografska_sirina: sirina >= -90 && sirina <= 90 ? '' : 'Širina mora biti broj od -90 do 90.',
+    geografska_duzina: duzina >= -180 && duzina <= 180 ? '' : 'Dužina mora biti broj od -180 do 180.',
+    radi_od: VRIJEME.test(v.radi_od) ? '' : 'Format HH:MM, npr. 06:00.',
+    radi_do: !radnoOk ? 'Format HH:MM (do 24:00).' : v.radi_do <= v.radi_od ? 'Kraj mora biti nakon početka.' : '',
+  })
+}
+
+export function provjeriCjenik(v: { cijena_po_satu: string; dnevni_maksimum: string; vrijedi_od: string }): Greske {
+  const cijena = broj(v.cijena_po_satu)
+  const maks = v.dnevni_maksimum.trim() === '' ? null : broj(v.dnevni_maksimum)
+  return samoGreske({
+    cijena_po_satu: cijena >= 0 ? '' : 'Upišite cijenu (0 ili više).',
+    dnevni_maksimum: maks === null || maks >= 0 ? '' : 'Upišite broj (0 ili više) ili ostavite prazno.',
+    vrijedi_od: v.vrijedi_od ? '' : 'Odaberite datum i vrijeme.',
+  })
+}

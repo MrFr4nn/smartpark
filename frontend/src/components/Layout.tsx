@@ -45,7 +45,10 @@ function Layout() {
                 <>
                   <NavLink to="/admin/kategorije">Kategorije</NavLink>
                   <NavLink to="/admin/korisnici">Korisnici</NavLink>
+                  <NavLink to="/admin/parkiralista">Parkirališta</NavLink>
+                  <NavLink to="/admin/rezervacije">Rezervacije</NavLink>
                   <NavLink to="/admin/statistika">Statistika</NavLink>
+                  <NavLink to="/admin/dnevnik">Dnevnik</NavLink>
                 </>
               )}
             </nav>
