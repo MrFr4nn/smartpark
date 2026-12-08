@@ -24,6 +24,7 @@ function Layout() {
             <NavLink to="/o-projektu">O projektu</NavLink>
             {korisnik ? (
               <>
+                <NavLink to="/racun">Moj račun</NavLink>
                 <span>{korisnik.ime} ({korisnik.uloga})</span>
                 <button type="button" className="gumb" onClick={odjava}>Odjava</button>
               </>
@@ -38,11 +39,13 @@ function Layout() {
         {(korisnik?.uloga === 'radnik' || korisnik?.uloga === 'administrator') && (
           <div className="okvir">
             <nav aria-label="Upravljanje" className="podizbornik">
+              <NavLink to="/evidencija">Ulaz i izlaz</NavLink>
               <NavLink to="/cms/obavijesti">Uređivanje obavijesti</NavLink>
               {korisnik.uloga === 'administrator' && (
                 <>
                   <NavLink to="/admin/kategorije">Kategorije</NavLink>
                   <NavLink to="/admin/korisnici">Korisnici</NavLink>
+                  <NavLink to="/admin/statistika">Statistika</NavLink>
                 </>
               )}
             </nav>

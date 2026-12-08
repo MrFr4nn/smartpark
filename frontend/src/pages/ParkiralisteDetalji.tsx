@@ -6,6 +6,7 @@ import { useDohvat } from '../utils/useDohvat'
 
 const euro = new Intl.NumberFormat('hr-HR', { style: 'currency', currency: 'EUR' })
 
+// Open-Meteo preko vlastitog API-ja; uz spremljene podatke prikazuje se vrijeme zadnjeg dohvata
 function Prognoza({ id }: { id: number }) {
   const dohvat = useCallback(() => dohvatiPrognozu(id), [id])
   const { podaci: v, greska, ucitavanje } = useDohvat(dohvat)
@@ -67,6 +68,8 @@ function ParkiralisteDetalji() {
         {p.otvoreno_sada ? 'Otvoreno' : 'Trenutno zatvoreno'}. Slobodno mjesta sada:{' '}
         <strong>{p.slobodno_mjesta}</strong> od {p.broj_mjesta}.
       </p>
+
+      <p><Link className="gumb" to={`/parkiralista/${p.id}/rezervacija`}>Rezerviraj mjesto</Link></p>
 
       <h2>Vremenska prognoza</h2>
       <Prognoza id={p.id} />

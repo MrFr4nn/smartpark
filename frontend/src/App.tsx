@@ -12,6 +12,10 @@ import ParkiralisteDetalji from './pages/ParkiralisteDetalji'
 import Zasticeno from './components/Zasticeno'
 import CmsObavijesti from './pages/cms/CmsObavijesti'
 import CmsObavijestObrazac from './pages/cms/CmsObavijestObrazac'
+import Racun from './pages/Racun'
+import Rezervacija from './pages/Rezervacija'
+import Evidencija from './pages/radnik/Evidencija'
+import Statistika from './pages/admin/Statistika'
 import Kategorije from './pages/admin/Kategorije'
 import Korisnici from './pages/admin/Korisnici'
 
@@ -28,7 +32,14 @@ function App() {
         <Route path="/prijava" element={<Prijava />} />
         <Route path="/registracija" element={<Registracija />} />
 
+        {/* svaki prijavljeni korisnik */}
+        <Route element={<Zasticeno />}>
+          <Route path="/racun" element={<Racun />} />
+          <Route path="/parkiralista/:id/rezervacija" element={<Rezervacija />} />
+        </Route>
+
         <Route element={<Zasticeno uloge={['radnik', 'administrator']} />}>
+          <Route path="/evidencija" element={<Evidencija />} />
           <Route path="/cms/obavijesti" element={<CmsObavijesti />} />
           <Route path="/cms/obavijesti/nova" element={<CmsObavijestObrazac />} />
           <Route path="/cms/obavijesti/:id" element={<CmsObavijestObrazac />} />
@@ -37,6 +48,7 @@ function App() {
         <Route element={<Zasticeno uloge={['administrator']} />}>
           <Route path="/admin/kategorije" element={<Kategorije />} />
           <Route path="/admin/korisnici" element={<Korisnici />} />
+          <Route path="/admin/statistika" element={<Statistika />} />
         </Route>
 
         <Route path="*" element={<UIzradi naslov="Stranica nije pronađena" poruka="Provjerite adresu." />} />

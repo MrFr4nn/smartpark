@@ -321,3 +321,20 @@ button.gumb.opasno:disabled {
   padding: 6px 10px;
   color: #fff;
 }
+
+/* statistika: stupac je samo vizualni dodatak brojci */
+.stupac {
+  height: 6px;
+  min-width: 2px;
+  margin-top: 4px;
+  background: #1d4ed8;
+  border-radius: 3px;
+}
+
+.tablica.siroka {
+  width: 100%;
+}
+
+details {
+  margin: 12px 0;
+}
