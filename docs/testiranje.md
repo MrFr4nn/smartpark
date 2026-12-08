@@ -1,6 +1,6 @@
 # Testiranje backenda
 
-Testirano 8. 12. 2026. na lokalnoj instalaciji: Windows 11, PHP 8.2.12 (XAMPP), MariaDB 10.4.32, ugrađeni PHP poslužitelj (`composer serve`). Baza je napravljena iz `schema.sql` i `seed.sql`, uz migraciju `001_geokodiranje.sql`.
+Testirano 8. 12. 2026. na lokalnoj instalaciji: Windows 11, PHP 8.2.12 (XAMPP), MariaDB 10.4.32, ugrađeni PHP poslužitelj (`composer serve`). Baza je napravljena iz `schema.sql` i `seed.sql`.
 
 Testiranje ima tri dijela:
 
@@ -16,7 +16,7 @@ Pokretanje iz mape `backend`:
 composer test
 ```
 
-Rezultat: **51 test, 86 provjera, svi prolaze.**
+Rezultat: **44 testa, 77 provjera, svi prolaze.**
 
 | Skupina | Što se provjerava | Testova |
 |---|---|---|
@@ -25,7 +25,7 @@ Rezultat: **51 test, 86 provjera, svi prolaze.**
 | `ValidatorTest` | Skupljanje svih grešaka, lozinka dulja od 72 bajta, nepostojeći datumi, iznosi, zabranjena polja, registracija vozila | 9 |
 | `HtmlSanitizerTest` | Uklanjanje `<script>`, `on*` događaja, `javascript:` poveznica, stilova i `iframe`-a | 5 |
 | `JsonSchemaTest` | Valjana i nevaljana rezervacija, prazan objekt, status 400 | 5 |
-| `VanjskiServisiTest` | Ispravni i neispravni odgovori Nominatima i Open-Meteo: nedostaju polja, krivi tipovi, vrijednosti izvan raspona, poruka greške servisa | 11 |
+| `VanjskiServisiTest` | Ispravan i neispravan odgovor Open-Meteo: nedostaju polja, nizovi različite duljine, poruka greške servisa | 4 |
 
 ## 2. JSON Schema
 
@@ -165,7 +165,6 @@ Scenariji 70 i 71 pokrenuti su sa zadanom konfiguracijom, gdje je demo način is
 | `GET /parkiralista/1/vrijeme?simuliraj=neispravno` (odgovor bez potrebnih polja) | 200, spremljeni podaci, `zastarjelo: true` | 200, `zastarjelo: true` |
 | `GET /parkiralista/3/vrijeme?simuliraj=nedostupan` (nema spremljene prognoze) | 503 SERVIS_NEDOSTUPAN | 503 SERVIS_NEDOSTUPAN, „Vremenska prognoza trenutno nije dostupna. Pokušajte kasnije.” |
 
-Nominatim je provjeren unit testovima: ispravan odgovor, adresa nije pronađena i pet vrsta neispravnog odgovora. Ponašanje pri kvaru opisano je u [vanjski-servisi.md](vanjski-servisi.md).
 
 ### Greške pronađene testiranjem
 

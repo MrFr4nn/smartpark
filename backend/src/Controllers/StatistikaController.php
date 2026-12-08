@@ -35,7 +35,7 @@ final class StatistikaController extends Kontroler
                 'broj_rezervacija'       => (int) $r['broj_rezervacija'],
                 'iskoristenost_posto'    => $kapacitetSati > 0 ? round($sati / $kapacitetSati * 100, 1) : 0.0,
             ];
-        }, $this->app->statistikaRepo()->zauzetost($od, $do));
+        }, $this->app->statistikaRepo->zauzetost($od, $do));
 
         return Response::json(['data' => $rezultat, 'meta' => ['od' => $od->format('Y-m-d'), 'do' => $do->format('Y-m-d')]]);
     }
@@ -49,7 +49,7 @@ final class StatistikaController extends Kontroler
         $parkiralisteId = $v->id('parkiraliste_id', false);
         $v->provjeri();
 
-        $repo = $this->app->statistikaRepo();
+        $repo = $this->app->statistikaRepo;
         $razdoblja = array_map(static fn (array $r): array => [
             'razdoblje'       => $r['razdoblje'],
             'broj_parkiranja' => (int) $r['broj'],
@@ -75,7 +75,7 @@ final class StatistikaController extends Kontroler
     {
         $this->auth()->zahtijevajUlogu(Auth::ADMIN);
         [$od, $do] = $this->razdoblje($zahtjev);
-        $p = $this->app->statistikaRepo()->potraznja($od, $do);
+        $p = $this->app->statistikaRepo->potraznja($od, $do);
 
         $poSatima = [];
         for ($sat = 0; $sat < 24; $sat++) {

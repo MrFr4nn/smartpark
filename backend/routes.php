@@ -28,7 +28,6 @@ return static function (Router $r): void {
 
     // parkirališta, mjesta, cjenici, dostupnost, prognoza
     $r->get('/parkiralista', [ParkiralistaController::class, 'popis']);
-    $r->get('/parkiralista/gradovi', [ParkiralistaController::class, 'gradovi']);
     $r->get('/parkiralista/{id}', [ParkiralistaController::class, 'detalji']);
     $r->get('/parkiralista/{id}/mjesta', [ParkiralistaController::class, 'mjesta']);
     $r->get('/parkiralista/{id}/dostupnost', [ParkiralistaController::class, 'dostupnost']);
@@ -37,7 +36,6 @@ return static function (Router $r): void {
     $r->post('/parkiralista', [ParkiralistaController::class, 'stvori']);
     $r->patch('/parkiralista/{id}', [ParkiralistaController::class, 'uredi']);
     $r->delete('/parkiralista/{id}', [ParkiralistaController::class, 'obrisi']);
-    $r->post('/parkiralista/{id}/geokodiraj', [ParkiralistaController::class, 'geokodiraj']);
     $r->post('/parkiralista/{id}/mjesta', [ParkiralistaController::class, 'dodajMjesto']);
     $r->patch('/mjesta/{id}', [ParkiralistaController::class, 'urediMjesto']);
     $r->post('/parkiralista/{id}/cjenici', [ParkiralistaController::class, 'dodajCjenik']);
@@ -74,7 +72,6 @@ return static function (Router $r): void {
 
     // administracija korisnika i dnevnik
     $r->get('/korisnici', [AdminController::class, 'korisnici']);
-    $r->get('/korisnici/{id}', [AdminController::class, 'korisnik']);
     $r->patch('/korisnici/{id}', [AdminController::class, 'urediKorisnika']);
     $r->get('/uloge', [AdminController::class, 'uloge']);
     $r->get('/dnevnik', [AdminController::class, 'dnevnik']);

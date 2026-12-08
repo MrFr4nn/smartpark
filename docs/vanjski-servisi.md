@@ -1,45 +1,13 @@
-# Vanjski servisi
+# Vanjski servis: Open-Meteo
 
-SmartPark koristi dva vanjska servisa. Nijedan ne traži API ključ, pa u repozitoriju i u frontendu nema tajnih ključeva. Oba poziva backend, a frontend dobiva samo već obrađene podatke preko vlastitog API-ja.
-
-| Servis | Namjena u aplikaciji | Gdje u kodu |
-|---|---|---|
-| Nominatim (OpenStreetMap) | geokodiranje: adresa parkirališta → koordinate za kartu | `backend/src/External/NominatimKlijent.php`, `backend/src/Services/GeokodiranjeServis.php` |
-| Open-Meteo | vremenska prognoza za lokaciju parkirališta | `backend/src/External/OpenMeteoKlijent.php`, `backend/src/Services/PrognozaServis.php` |
+SmartPark koristi Open-Meteo za vremensku prognozu na lokaciji parkirališta (`backend/src/External/OpenMeteoKlijent.php`, `backend/src/Services/PrognozaServis.php`). Servis ne traži API ključ, pa u repozitoriju i u frontendu nema tajnih ključeva. Poziva ga samo backend, a frontend dobiva već obrađene podatke preko vlastitog API-ja.
 
 Karta na frontendu (Leaflet) koristi OpenStreetMap pločice uz obaveznu atribuciju „© OpenStreetMap contributors“.
 
-Zajednički HTTP klijent (`backend/src/External/HttpKlijent.php`) radi preko cURL-a:
-- vremensko ograničenje: 3 s za spajanje i 5 s za cijeli zahtjev (`config.example.php` → `vanjski.*.timeout`);
+HTTP klijent (`backend/src/External/HttpKlijent.php`) radi preko cURL-a:
+- vremensko ograničenje: 3 s za spajanje i 5 s za cijeli zahtjev (`config.example.php` → `vanjski.open_meteo.timeout`);
 - samo HTTPS uz provjeru certifikata; preusmjeravanja se ne slijede;
 - svaki status osim 200, prekid veze, timeout i odgovor koji nije valjan JSON pretvaraju se u `VanjskiServisIznimka`. Korisnik dobiva razumljivu poruku, nikad tehničke detalje.
-
-## Nominatim – geokodiranje
-
-**Kada se poziva:** kad administrator stvori parkiralište bez koordinata, kad promijeni adresu ili grad bez novih koordinata, ili kad izričito zatraži `POST /api/v1/parkiralista/{id}/geokodiraj`. Javni korisnici nikad ne pokreću poziv Nominatima.
-
-**Zahtjev:** strukturirani upit
-`GET https://nominatim.openstreetmap.org/search?street=Ilica%201&city=Zagreb&countrycodes=hr&format=jsonv2&limit=1`
-
-**Izdvojeni podaci:** `lat`, `lon` i `display_name` prvog rezultata.
-
-**Spremanje:** koordinate se spremaju u `parkiralista.geografska_sirina` i `geografska_duzina`, vrijeme zadnjeg uspješnog dohvata u `parkiralista.geokodirano`, a pronađena adresa u `geokod_adresa` (migracija `001_geokodiranje.sql`). API vraća `geokodirano` u detaljima parkirališta, pa korisnik vidi kada su koordinate zadnji put dohvaćene.
-
-**Pravila korištenja** ([Nominatim Usage Policy](https://operations.osmfoundation.org/policies/nominatim/)):
-- najviše 1 zahtjev u sekundi: zaključavanje datoteke `storage/cache/nominatim.lock`, i kad više PHP procesa radi istodobno;
-- `User-Agent` koji identificira aplikaciju (`vanjski.nominatim.user_agent`); kontaktni e-mail upisuje se samo u `config.local.php`;
-- nema masovnog geokodiranja ni automatskog ponavljanja; rezultat se sprema, pa se ista adresa ne traži ponovno;
-- navodi se atribucija OpenStreetMapa.
-
-**Obrada grešaka:**
-
-| Situacija | Ponašanje |
-|---|---|
-| servis vrati rezultat | koordinate i vrijeme dohvata spremaju se u bazu |
-| servis ne odgovori, timeout ili HTTP greška | parkiralište se svejedno spremi, bez koordinata; odgovor sadrži `geokodiranje.uspjeh: false` s porukom „Servis za geokodiranje trenutno nije dostupan. Koordinate možete unijeti ručno.“ |
-| prazan rezultat (adresa ne postoji) | `uspjeh: false`, poruka „Adresa nije pronađena…“ |
-| odgovor bez `lat`/`lon`, koordinate nisu brojevi ili su izvan raspona | `uspjeh: false`, poruka o neispravnom odgovoru |
-| ručno geokodiranje (`/geokodiraj`) ne uspije | `503 SERVIS_NEDOSTUPAN` s istom porukom |
 
 ## Open-Meteo – vremenska prognoza
 

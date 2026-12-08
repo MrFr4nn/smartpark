@@ -6,7 +6,7 @@ Web-aplikacija za pametno upravljanje parkirališnim mjestima. Posjetitelji na k
 - **Backend:** čisti PHP 8.2 (bez frameworka), REST API u JSON formatu, PDO
 - **Baza:** MariaDB 10.4 / MySQL 8 (XAMPP)
 - **Frontend:** React, TypeScript, Vite, Leaflet
-- **Vanjski servisi:** Nominatim (geokodiranje), Open-Meteo (vremenska prognoza), OpenStreetMap (karta)
+- **Vanjski servisi:** Open-Meteo (vremenska prognoza), OpenStreetMap (karta)
 
 ## Struktura
 ```
@@ -17,7 +17,7 @@ backend/
   src/Controllers/        kontroleri (čitaju zahtjev, provjeravaju ovlasti, vraćaju odgovor)
   src/Services/           poslovna logika (rezervacije, obračun, obavijesti, upload…)
   src/Repositories/       SQL upiti (samo pripremljeni upiti s vezanim parametrima)
-  src/External/           klijenti za Nominatim i Open-Meteo
+  src/External/           klijent za Open-Meteo
   src/Prikaz/             pretvaranje redaka iz baze u JSON
   schemas/                JSON Schema za unos podataka
   database/               schema.sql, seed.sql, migrations/
@@ -25,7 +25,7 @@ backend/
   tests/                  PHPUnit testovi i HTTP scenariji
 docs/
   api.md                  dokumentacija API-ja (sve rute, primjeri, greške)
-  vanjski-servisi.md      opis integracije Nominatima i Open-Meteo
+  vanjski-servisi.md      opis integracije Open-Meteo
   testiranje.md           testni scenariji s očekivanim i dobivenim rezultatom
   er-dijagram.png
 frontend/                 React aplikacija
@@ -56,9 +56,7 @@ Ako je u PATH-u neki drugi PHP, provjeriti da `php -v` pokazuje XAMPP-ov PHP 8.2
    ```
    mysql -u smartpark -p --default-character-set=utf8mb4 smartpark -e "source backend/database/schema.sql"
    mysql -u smartpark -p --default-character-set=utf8mb4 smartpark -e "source backend/database/seed.sql"
-   mysql -u smartpark -p --default-character-set=utf8mb4 smartpark -e "source backend/database/migrations/001_geokodiranje.sql"
    ```
-   Ako su `schema.sql` i `seed.sql` već pokrenuti, pokrenuti samo migraciju.
 4. Kopirati `backend/config/config.example.php` u `backend/config/config.local.php` i upisati lozinku baze. Ostale postavke imaju zadane vrijednosti; mogu se po potrebi nadjačati u istoj datoteci (npr. `'app' => ['demo' => true]` za demonstraciju kvara vanjskog servisa). `config.local.php` se ne commita.
 5. Instalirati PHP biblioteke:
    ```
@@ -107,7 +105,7 @@ Rezultati su opisani u `docs/testiranje.md`.
 Registracijom se uvijek dobiva uloga `korisnik`. Testni računi (`admin@`, `radnik1@`, `radnik2@`, `korisnik1@`, `korisnik2@`, `neaktivni@example.test`) nalaze se u `seed.sql`, a njihova lozinka predaje se kroz LMS.
 
 ## Sigurnost (sažetak)
-- lozinke: `password_hash()` / `password_verify()`; prijava ograničena na 5 neuspjelih pokušaja u 15 minuta po e-mailu;
+- lozinke: `password_hash()` / `password_verify()`;
 - svi SQL upiti su pripremljeni, s vezanim parametrima (emulacija je isključena);
 - sesija u kolačiću `HttpOnly` i `SameSite=Lax` (`Secure` na HTTPS-u), novi ID sesije nakon prijave i promjene lozinke, sigurna odjava;
 - CSRF token (zaglavlje `X-CSRF-Token`) za svaki zahtjev koji mijenja podatke;
@@ -128,7 +126,7 @@ Točne verzije su u `backend/composer.lock`. Biblioteke frontenda su u `frontend
 
 ## Dokumentacija
 - [docs/api.md](docs/api.md) – REST API: metode, putanje, ovlasti, parametri, primjeri i greške
-- [docs/vanjski-servisi.md](docs/vanjski-servisi.md) – Nominatim i Open-Meteo
+- [docs/vanjski-servisi.md](docs/vanjski-servisi.md) – Open-Meteo
 - [docs/testiranje.md](docs/testiranje.md) – testni scenariji
 - [docs/er-dijagram.png](docs/er-dijagram.png) – ER dijagram baze
 

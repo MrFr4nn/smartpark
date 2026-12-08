@@ -114,13 +114,4 @@ final class KorisnikRepository
     {
         return $this->db->svi('SELECT id, naziv FROM uloge ORDER BY id');
     }
-
-    /** @return array{broj_rezervacija: int, broj_parkiranja: int} */
-    public function brojevi(int $id): array
-    {
-        return [
-            'broj_rezervacija' => (int) $this->db->vrijednost('SELECT COUNT(*) FROM rezervacije WHERE korisnik_id = :id', ['id' => $id]),
-            'broj_parkiranja'  => (int) $this->db->vrijednost('SELECT COUNT(*) FROM parkiranja WHERE korisnik_id = :id', ['id' => $id]),
-        ];
-    }
 }

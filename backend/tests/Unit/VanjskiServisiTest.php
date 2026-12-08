@@ -6,56 +6,12 @@ namespace SmartPark\Tests\Unit;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use SmartPark\External\NominatimKlijent;
 use SmartPark\External\OpenMeteoKlijent;
 use SmartPark\External\VanjskiServisIznimka;
 
-/** Obrada odgovora vanjskih servisa: ispravan odgovor, prazan rezultat i neispravna struktura. */
+/** Obrada odgovora Open-Meteo: ispravan odgovor, greška servisa i neispravna struktura. */
 final class VanjskiServisiTest extends TestCase
 {
-    public function testNominatimIspravanOdgovor(): void
-    {
-        $r = NominatimKlijent::procitaj([[
-            'lat' => '45.8131000', 'lon' => '15.9747000', 'display_name' => 'Ilica 1, Zagreb, Hrvatska',
-        ]]);
-        self::assertSame(45.8131, $r['sirina']);
-        self::assertSame(15.9747, $r['duzina']);
-        self::assertSame('Ilica 1, Zagreb, Hrvatska', $r['naziv']);
-    }
-
-    public function testNominatimAdresaNijePronadena(): void
-    {
-        try {
-            NominatimKlijent::procitaj([]);
-            self::fail('Očekivana iznimka');
-        } catch (VanjskiServisIznimka $e) {
-            self::assertSame(VanjskiServisIznimka::NIJE_PRONADENO, $e->razlog);
-        }
-    }
-
-    /** @return array<string, array{mixed}> */
-    public static function neispravniNominatim(): array
-    {
-        return [
-            'objekt umjesto niza' => [['error' => 'Unable to geocode']],
-            'bez koordinata'      => [[['display_name' => 'Zagreb']]],
-            'tekst umjesto broja' => [[['lat' => 'abc', 'lon' => '15.9']]],
-            'izvan raspona'       => [[['lat' => '123', 'lon' => '15.9']]],
-            'nije JSON niz'       => ['tekst'],
-        ];
-    }
-
-    #[\PHPUnit\Framework\Attributes\DataProvider('neispravniNominatim')]
-    public function testNominatimNeispravanOdgovor(mixed $odgovor): void
-    {
-        try {
-            NominatimKlijent::procitaj($odgovor);
-            self::fail('Očekivana iznimka');
-        } catch (VanjskiServisIznimka $e) {
-            self::assertSame(VanjskiServisIznimka::NEISPRAVAN_ODGOVOR, $e->razlog);
-        }
-    }
-
     /** @return array<string, mixed> */
     private static function openMeteo(): array
     {

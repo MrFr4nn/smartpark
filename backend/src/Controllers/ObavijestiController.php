@@ -28,7 +28,7 @@ final class ObavijestiController extends Kontroler
         ];
         $v->provjeri();
 
-        [$redovi, $ukupno] = $this->app->obavijestiRepo()->javniPopis($filtri, $paginacija->poStranici, $paginacija->offset());
+        [$redovi, $ukupno] = $this->app->obavijestiRepo->javniPopis($filtri, $paginacija->poStranici, $paginacija->offset());
 
         return Response::popis(array_map([Prikaz::class, 'obavijest'], $redovi), $paginacija->meta($ukupno));
     }
@@ -36,7 +36,7 @@ final class ObavijestiController extends Kontroler
     /** @param array{id: int} $p */
     public function detalji(Request $zahtjev, array $p): Response
     {
-        $o = $this->app->obavijestiRepo()->nadjiJavnu($p['id']);
+        $o = $this->app->obavijestiRepo->nadjiJavnu($p['id']);
         if ($o === null) {
             throw HttpException::nijePronadeno('Obavijest ne postoji.');
         }
@@ -47,7 +47,7 @@ final class ObavijestiController extends Kontroler
     /** @param array{datoteka: string} $p */
     public function slika(Request $zahtjev, array $p): Response
     {
-        $s = $this->app->slikeServis()->zaPosluzivanje($p['datoteka'], $this->auth()->korisnik());
+        $s = $this->app->slikeServis->zaPosluzivanje($p['datoteka'], $this->auth()->korisnik());
 
         return Response::datoteka($s['putanja'], $s['mime'], $s['javno']);
     }
@@ -70,7 +70,7 @@ final class ObavijestiController extends Kontroler
             $filtri['autor_id'] = (int) $korisnik['id'];
         }
 
-        [$redovi, $ukupno] = $this->app->obavijestiRepo()->cmsPopis($filtri, $paginacija->poStranici, $paginacija->offset());
+        [$redovi, $ukupno] = $this->app->obavijestiRepo->cmsPopis($filtri, $paginacija->poStranici, $paginacija->offset());
 
         return Response::popis(array_map([Prikaz::class, 'obavijestCms'], $redovi), $paginacija->meta($ukupno));
     }
@@ -80,14 +80,14 @@ final class ObavijestiController extends Kontroler
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
 
-        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis()->zaUredjivanje($korisnik, $p['id'])));
+        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis->zaUredjivanje($korisnik, $p['id'])));
     }
 
     public function stvori(Request $zahtjev): Response
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
 
-        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis()->stvori($korisnik, $zahtjev->json())), 201);
+        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis->stvori($korisnik, $zahtjev->json())), 201);
     }
 
     /** @param array{id: int} $p */
@@ -95,14 +95,14 @@ final class ObavijestiController extends Kontroler
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
 
-        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis()->uredi($korisnik, $p['id'], $zahtjev->json())));
+        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiServis->uredi($korisnik, $p['id'], $zahtjev->json())));
     }
 
     /** @param array{id: int} $p */
     public function obrisi(Request $zahtjev, array $p): Response
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
-        $this->app->obavijestiServis()->obrisi($korisnik, $p['id']);
+        $this->app->obavijestiServis->obrisi($korisnik, $p['id']);
 
         return Response::bezSadrzaja();
     }
@@ -111,25 +111,25 @@ final class ObavijestiController extends Kontroler
     public function postaviSliku(Request $zahtjev, array $p): Response
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
-        $this->app->obavijestiServis()->zaUredjivanje($korisnik, $p['id']); // vlasništvo
+        $this->app->obavijestiServis->zaUredjivanje($korisnik, $p['id']); // vlasništvo
 
         $datoteka = $zahtjev->datoteke['slika'] ?? null;
-        $this->app->slikeServis()->postavi(
+        $this->app->slikeServis->postavi(
             $korisnik,
             $p['id'],
             is_array($datoteka) ? $datoteka : null,
             (int) ($zahtjev->zaglavlje('content-length') ?? 0),
         );
 
-        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiRepo()->nadji($p['id'])));
+        return Response::podaci(Prikaz::obavijestCms($this->app->obavijestiRepo->nadji($p['id'])));
     }
 
     /** @param array{id: int} $p */
     public function ukloniSliku(Request $zahtjev, array $p): Response
     {
         $korisnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
-        $this->app->obavijestiServis()->zaUredjivanje($korisnik, $p['id']);
-        $this->app->slikeServis()->ukloni($korisnik, $p['id']);
+        $this->app->obavijestiServis->zaUredjivanje($korisnik, $p['id']);
+        $this->app->slikeServis->ukloni($korisnik, $p['id']);
 
         return Response::bezSadrzaja();
     }

@@ -24,7 +24,6 @@ final class ParkiralistaServis
     public function __construct(
         private readonly Database $db,
         private readonly ParkiralisteRepository $repo,
-        private readonly GeokodiranjeServis $geokodiranje,
         private readonly Dnevnik $dnevnik,
     ) {
     }
@@ -165,38 +164,34 @@ final class ParkiralistaServis
     /**
      * @param array<string, mixed> $admin
      * @param array<string, mixed> $podaci
-     * @return array{0: array<string, mixed>, 1: ?array{uspjeh: bool, poruka: ?string}}
+     * @return array<string, mixed> novo parkiralište
      */
     public function stvori(array $admin, array $podaci): array
     {
         $v = new Validator($podaci);
         $v->samoPolja(['naziv', 'adresa', 'grad', 'radi_od', 'radi_do', 'geografska_sirina', 'geografska_duzina']);
         $p = [
-            'naziv'   => $v->tekst('naziv', 2, 100),
-            'adresa'  => $v->tekst('adresa', 2, 190),
-            'grad'    => $v->tekst('grad', 2, 80),
-            'radi_od' => $v->vrijemeDana('radi_od', false) ?? '00:00:00',
-            'radi_do' => $v->vrijemeDana('radi_do', false) ?? '24:00:00',
+            'naziv'             => $v->tekst('naziv', 2, 100),
+            'adresa'            => $v->tekst('adresa', 2, 190),
+            'grad'              => $v->tekst('grad', 2, 80),
+            'radi_od'           => $v->vrijemeDana('radi_od', false) ?? '00:00:00',
+            'radi_do'           => $v->vrijemeDana('radi_do', false) ?? '24:00:00',
+            'geografska_sirina' => $this->koordinata($v, 'geografska_sirina', 90),
+            'geografska_duzina' => $this->koordinata($v, 'geografska_duzina', 180),
         ];
-        [$p['geografska_sirina'], $p['geografska_duzina']] = $this->koordinate($v);
         $this->provjeriRadnoVrijeme($v, $p['radi_od'], $p['radi_do']);
         $v->provjeri();
 
         $id = $this->repo->stvori($p);
         $this->dnevnik->zapisi($admin, 'stvaranje', 'parkiraliste', $id);
 
-        $geokodiranje = null;
-        if ($p['geografska_sirina'] === null) {
-            $geokodiranje = $this->geokodiranje->geokodirajParkiraliste($id, $p['adresa'], $p['grad']);
-        }
-
-        return [$this->repo->nadji($id), $geokodiranje];
+        return $this->repo->nadji($id);
     }
 
     /**
      * @param array<string, mixed> $admin
      * @param array<string, mixed> $podaci
-     * @return array{0: array<string, mixed>, 1: ?array{uspjeh: bool, poruka: ?string}}
+     * @return array<string, mixed>
      */
     public function uredi(array $admin, int $id, array $podaci): array
     {
@@ -223,11 +218,11 @@ final class ParkiralistaServis
         if ($v->ima('aktivno')) {
             $polja['aktivno'] = $v->logicki('aktivno');
         }
-        $saKoordinatama = $v->ima('geografska_sirina') || $v->ima('geografska_duzina');
-        if ($saKoordinatama) {
-            [$polja['geografska_sirina'], $polja['geografska_duzina']] = $this->koordinate($v);
-            $polja['geokodirano'] = null; // ručno unesene koordinate
-            $polja['geokod_adresa'] = null;
+        if ($v->ima('geografska_sirina')) {
+            $polja['geografska_sirina'] = $this->koordinata($v, 'geografska_sirina', 90);
+        }
+        if ($v->ima('geografska_duzina')) {
+            $polja['geografska_duzina'] = $this->koordinata($v, 'geografska_duzina', 180);
         }
         $this->provjeriRadnoVrijeme(
             $v,
@@ -243,26 +238,10 @@ final class ParkiralistaServis
             throw HttpException::sukob('PARKIRALISTE_U_UPORABI', 'Na parkiralištu su vozila ili aktivne rezervacije, pa se ne može deaktivirati.');
         }
 
-        $adresaPromijenjena = (isset($polja['adresa']) && $polja['adresa'] !== $postojece['adresa'])
-            || (isset($polja['grad']) && $polja['grad'] !== $postojece['grad']);
-        if ($adresaPromijenjena && !$saKoordinatama) {
-            // stare koordinate više ne odgovaraju adresi
-            $polja += ['geografska_sirina' => null, 'geografska_duzina' => null, 'geokodirano' => null, 'geokod_adresa' => null];
-        }
-
         $this->repo->azuriraj($id, $polja);
         $this->dnevnik->zapisi($admin, isset($polja['aktivno']) && !$polja['aktivno'] ? 'deaktivacija' : 'izmjena', 'parkiraliste', $id);
 
-        $geokodiranje = null;
-        if ($adresaPromijenjena && !$saKoordinatama) {
-            $geokodiranje = $this->geokodiranje->geokodirajParkiraliste(
-                $id,
-                $polja['adresa'] ?? $postojece['adresa'],
-                $polja['grad'] ?? $postojece['grad'],
-            );
-        }
-
-        return [$this->repo->nadji($id), $geokodiranje];
+        return $this->repo->nadji($id);
     }
 
     /** @param array<string, mixed> $admin */
@@ -277,22 +256,6 @@ final class ParkiralistaServis
         }
         $this->repo->azuriraj($id, ['aktivno' => false]);
         $this->dnevnik->zapisi($admin, 'deaktivacija', 'parkiraliste', $id);
-    }
-
-    /**
-     * @param array<string, mixed> $admin
-     * @return array{0: array<string, mixed>, 1: array{uspjeh: bool, poruka: ?string}}
-     */
-    public function geokodiraj(array $admin, int $id): array
-    {
-        $p = $this->dohvati($id, true);
-        $rezultat = $this->geokodiranje->geokodirajParkiraliste($id, $p['adresa'], $p['grad']);
-        if (!$rezultat['uspjeh']) {
-            throw new HttpException(503, 'SERVIS_NEDOSTUPAN', (string) $rezultat['poruka']);
-        }
-        $this->dnevnik->zapisi($admin, 'geokodiranje', 'parkiraliste', $id);
-
-        return [$this->repo->nadji($id), $rezultat];
     }
 
     /**
@@ -409,26 +372,12 @@ final class ParkiralistaServis
         return $this->repo->cjenik($id);
     }
 
-    /** @return array{0: ?string, 1: ?string} koordinate kao tekst za DECIMAL stupce */
-    private function koordinate(Validator $v): array
+    /** Obavezna koordinata kao tekst za DECIMAL stupac (7 decimala). */
+    private function koordinata(Validator $v, string $polje, int $granica): ?string
     {
-        $imaS = $v->ima('geografska_sirina') && !$v->jeNull('geografska_sirina');
-        $imaD = $v->ima('geografska_duzina') && !$v->jeNull('geografska_duzina');
-        if (!$imaS && !$imaD) {
-            return [null, null];
-        }
-        if ($imaS !== $imaD) {
-            $v->dodajGresku($imaS ? 'geografska_duzina' : 'geografska_sirina', 'Koordinate se unose u paru (širina i dužina).');
+        $broj = $v->decimalni($polje, -$granica, $granica);
 
-            return [null, null];
-        }
-        $s = $v->decimalni('geografska_sirina', -90, 90);
-        $d = $v->decimalni('geografska_duzina', -180, 180);
-        if ($s === null || $d === null) {
-            return [null, null];
-        }
-
-        return [number_format($s, 7, '.', ''), number_format($d, 7, '.', '')];
+        return $broj === null ? null : number_format($broj, 7, '.', '');
     }
 
     private function provjeriRadnoVrijeme(Validator $v, ?string $od, ?string $do): void

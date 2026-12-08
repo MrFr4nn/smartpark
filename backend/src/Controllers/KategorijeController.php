@@ -17,7 +17,7 @@ final class KategorijeController extends Kontroler
 
         return Response::podaci(array_map(
             static fn (array $k) => Prikaz::kategorija($k, $admin),
-            $this->app->kategorijeRepo()->svi(),
+            $this->app->kategorijeRepo->svi(),
         ));
     }
 
@@ -25,7 +25,7 @@ final class KategorijeController extends Kontroler
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
 
-        return Response::podaci(Prikaz::kategorija($this->app->kategorijeServis()->stvori($admin, $zahtjev->json()), true), 201);
+        return Response::podaci(Prikaz::kategorija($this->app->kategorijeServis->stvori($admin, $zahtjev->json()), true), 201);
     }
 
     /** @param array{id: int} $p */
@@ -33,14 +33,14 @@ final class KategorijeController extends Kontroler
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
 
-        return Response::podaci(Prikaz::kategorija($this->app->kategorijeServis()->uredi($admin, $p['id'], $zahtjev->json()), true));
+        return Response::podaci(Prikaz::kategorija($this->app->kategorijeServis->uredi($admin, $p['id'], $zahtjev->json()), true));
     }
 
     /** @param array{id: int} $p */
     public function obrisi(Request $zahtjev, array $p): Response
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-        $this->app->kategorijeServis()->obrisi($admin, $p['id']);
+        $this->app->kategorijeServis->obrisi($admin, $p['id']);
 
         return Response::bezSadrzaja();
     }

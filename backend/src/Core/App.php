@@ -6,7 +6,6 @@ namespace SmartPark\Core;
 
 use ErrorException;
 use SmartPark\External\HttpKlijent;
-use SmartPark\External\NominatimKlijent;
 use SmartPark\External\OpenMeteoKlijent;
 use SmartPark\Repositories\DnevnikRepository;
 use SmartPark\Repositories\KategorijaRepository;
@@ -19,7 +18,6 @@ use SmartPark\Repositories\RezervacijaRepository;
 use SmartPark\Repositories\StatistikaRepository;
 use SmartPark\Services\AuthServis;
 use SmartPark\Services\Dnevnik;
-use SmartPark\Services\GeokodiranjeServis;
 use SmartPark\Services\HtmlSanitizer;
 use SmartPark\Services\JsonSchemaProvjera;
 use SmartPark\Services\KategorijeServis;
@@ -27,26 +25,50 @@ use SmartPark\Services\KorisniciServis;
 use SmartPark\Services\ObavijestiServis;
 use SmartPark\Services\ParkiralistaServis;
 use SmartPark\Services\ParkiranjaServis;
-use SmartPark\Services\PrijavaLimiter;
 use SmartPark\Services\PrognozaServis;
 use SmartPark\Services\RezervacijeServis;
 use SmartPark\Services\SlikeServis;
 use Throwable;
 
 /**
- * Pokretanje aplikacije: konfiguracija, obrada zahtjeva i grešaka te
- * jednostavan spremnik ovisnosti (svaki objekt se stvara jednom, kad zatreba).
+ * Pokretanje aplikacije. Za svaki zahtjev:
+ * 1. učita konfiguraciju i stvori sve objekte (sastavi),
+ * 2. pronađe rutu, pokrene sesiju i provjeri CSRF token (izvrsi),
+ * 3. pozove kontroler i pošalje odgovor; svaka greška postaje JSON odgovor (obradi).
+ *
+ * Kontroleri do repozitorija i servisa dolaze preko svojstava, npr. $this->app->obavijestiServis.
  */
 final class App
 {
     public const PREFIKS = '/api/v1';
 
-    private ?Config $config = null;
+    public readonly Config $config;
+    public readonly Database $db;
+    public readonly Auth $auth;
 
-    /** @var array<string, object> */
-    private array $objekti = [];
+    // repozitoriji: SQL upiti
+    public readonly KorisnikRepository $korisnici;
+    public readonly ParkiralisteRepository $parkiralistaRepo;
+    public readonly RezervacijaRepository $rezervacijeRepo;
+    public readonly ParkiranjeRepository $parkiranjaRepo;
+    public readonly ObavijestRepository $obavijestiRepo;
+    public readonly KategorijaRepository $kategorijeRepo;
+    public readonly StatistikaRepository $statistikaRepo;
+    public readonly DnevnikRepository $dnevnikRepo;
 
-    public function __construct(public readonly string $korijen)
+    // servisi: poslovna logika
+    public readonly Dnevnik $dnevnik;
+    public readonly AuthServis $authServis;
+    public readonly KorisniciServis $korisniciServis;
+    public readonly PrognozaServis $prognoza;
+    public readonly ParkiralistaServis $parkiralistaServis;
+    public readonly RezervacijeServis $rezervacijeServis;
+    public readonly ParkiranjaServis $parkiranjaServis;
+    public readonly SlikeServis $slikeServis;
+    public readonly ObavijestiServis $obavijestiServis;
+    public readonly KategorijeServis $kategorijeServis;
+
+    public function __construct(private readonly string $korijen)
     {
     }
 
@@ -63,6 +85,7 @@ final class App
                 }
                 throw new ErrorException($poruka, 0, $razina, $datoteka, $linija);
             });
+            $this->sastavi();
             $odgovor = $this->izvrsi(Request::izGlobala());
         } catch (HttpException $e) {
             $odgovor = Response::greska($e);
@@ -78,6 +101,63 @@ final class App
         $odgovor->posalji();
     }
 
+    /** Stvara sve objekte aplikacije. Veza s bazom otvara se tek pri prvom upitu. */
+    private function sastavi(): void
+    {
+        $c = $this->config;
+        foreach (['uploads', 'cache/htmlpurifier'] as $mapa) {
+            if (!is_dir($this->korijen . '/storage/' . $mapa)) {
+                mkdir($this->korijen . '/storage/' . $mapa, 0750, true);
+            }
+        }
+        $this->db = new Database((array) $c->get('db'));
+
+        $this->korisnici = new KorisnikRepository($this->db);
+        $this->parkiralistaRepo = new ParkiralisteRepository($this->db);
+        $this->rezervacijeRepo = new RezervacijaRepository($this->db);
+        $this->parkiranjaRepo = new ParkiranjeRepository($this->db);
+        $this->obavijestiRepo = new ObavijestRepository($this->db);
+        $this->kategorijeRepo = new KategorijaRepository($this->db);
+        $this->statistikaRepo = new StatistikaRepository($this->db);
+        $this->dnevnikRepo = new DnevnikRepository($this->db);
+
+        $this->auth = new Auth($this->korisnici);
+        $this->dnevnik = new Dnevnik($this->dnevnikRepo);
+        $schema = new JsonSchemaProvjera($this->korijen . '/schemas');
+
+        $this->authServis = new AuthServis($this->korisnici, $this->auth, $schema);
+        $this->korisniciServis = new KorisniciServis($this->korisnici, $this->dnevnik);
+        $this->prognoza = new PrognozaServis(
+            new OpenMeteoKlijent(new HttpKlijent(), (array) $c->get('vanjski.open_meteo')),
+            new PrognozaRepository($this->db),
+            (int) $c->get('vanjski.open_meteo.cache_minuta', 30),
+        );
+        $this->parkiralistaServis = new ParkiralistaServis($this->db, $this->parkiralistaRepo, $this->dnevnik);
+        $this->rezervacijeServis = new RezervacijeServis(
+            $this->db, $this->rezervacijeRepo, $this->parkiralistaRepo, $schema, $this->dnevnik,
+        );
+        $this->parkiranjaServis = new ParkiranjaServis(
+            $this->db, $this->parkiranjaRepo, $this->rezervacijeRepo, $this->parkiralistaRepo, $this->korisnici,
+        );
+        $this->slikeServis = new SlikeServis(
+            $this->db,
+            $this->obavijestiRepo,
+            $this->korijen . '/storage/uploads',
+            (int) $c->get('upload.max_bajtova'),
+            (int) $c->get('upload.max_dimenzija'),
+            $this->dnevnik,
+        );
+        $this->obavijestiServis = new ObavijestiServis(
+            $this->obavijestiRepo,
+            $this->kategorijeRepo,
+            $this->parkiralistaRepo,
+            new HtmlSanitizer($this->korijen . '/storage/cache/htmlpurifier'),
+            $this->slikeServis,
+            $this->dnevnik,
+        );
+        $this->kategorijeServis = new KategorijeServis($this->kategorijeRepo, $this->dnevnik);
+    }
+
     private function izvrsi(Request $zahtjev): Response
     {
         $putanja = $zahtjev->putanja;
@@ -90,18 +170,14 @@ final class App
         (require $this->korijen . '/routes.php')($router);
         [[$klasa, $metoda], $parametri] = $router->pronadi($zahtjev->metoda, $putanja === '' ? '/' : $putanja);
 
-        Session::pokreni($this->https());
+        $https = (bool) $this->config->get('app.https', false)
+            || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+        Session::pokreni($https);
         if (Csrf::trebaProvjeru($zahtjev->metoda)) {
             Csrf::provjeri($zahtjev->zaglavlje(Csrf::ZAGLAVLJE));
         }
 
         return (new $klasa($this))->$metoda($zahtjev, $parametri);
-    }
-
-    private function https(): bool
-    {
-        return (bool) $this->config()->get('app.https', false)
-            || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     }
 
     /** Detalji greške idu samo u log poslužitelja, nikad korisniku. */
@@ -121,204 +197,5 @@ final class App
             $e->getTraceAsString(),
         );
         @error_log($zapis, 3, $mapa . '/greske-' . date('Y-m-d') . '.log');
-    }
-
-    /**
-     * @template T of object
-     * @param class-string<T> $klasa
-     * @param callable(): T $stvori
-     * @return T
-     */
-    private function jednom(string $klasa, callable $stvori): object
-    {
-        return $this->objekti[$klasa] ??= $stvori();
-    }
-
-    // ---- osnovno ----
-
-    public function config(): Config
-    {
-        return $this->config ??= Config::ucitaj($this->korijen . '/config');
-    }
-
-    public function db(): Database
-    {
-        return $this->jednom(Database::class, fn () => new Database((array) $this->config()->get('db')));
-    }
-
-    public function auth(): Auth
-    {
-        return $this->jednom(Auth::class, fn () => new Auth($this->korisnici()));
-    }
-
-    public function storage(string $podmapa): string
-    {
-        $mapa = $this->korijen . '/storage/' . $podmapa;
-        if (!is_dir($mapa)) {
-            mkdir($mapa, 0750, true);
-        }
-
-        return $mapa;
-    }
-
-    // ---- repozitoriji (rad s bazom) ----
-
-    public function korisnici(): KorisnikRepository
-    {
-        return $this->jednom(KorisnikRepository::class, fn () => new KorisnikRepository($this->db()));
-    }
-
-    public function parkiralistaRepo(): ParkiralisteRepository
-    {
-        return $this->jednom(ParkiralisteRepository::class, fn () => new ParkiralisteRepository($this->db()));
-    }
-
-    public function rezervacijeRepo(): RezervacijaRepository
-    {
-        return $this->jednom(RezervacijaRepository::class, fn () => new RezervacijaRepository($this->db()));
-    }
-
-    public function parkiranjaRepo(): ParkiranjeRepository
-    {
-        return $this->jednom(ParkiranjeRepository::class, fn () => new ParkiranjeRepository($this->db()));
-    }
-
-    public function obavijestiRepo(): ObavijestRepository
-    {
-        return $this->jednom(ObavijestRepository::class, fn () => new ObavijestRepository($this->db()));
-    }
-
-    public function kategorijeRepo(): KategorijaRepository
-    {
-        return $this->jednom(KategorijaRepository::class, fn () => new KategorijaRepository($this->db()));
-    }
-
-    public function prognozeRepo(): PrognozaRepository
-    {
-        return $this->jednom(PrognozaRepository::class, fn () => new PrognozaRepository($this->db()));
-    }
-
-    public function statistikaRepo(): StatistikaRepository
-    {
-        return $this->jednom(StatistikaRepository::class, fn () => new StatistikaRepository($this->db()));
-    }
-
-    public function dnevnikRepo(): DnevnikRepository
-    {
-        return $this->jednom(DnevnikRepository::class, fn () => new DnevnikRepository($this->db()));
-    }
-
-    // ---- servisi (poslovna logika) ----
-
-    public function dnevnik(): Dnevnik
-    {
-        return $this->jednom(Dnevnik::class, fn () => new Dnevnik($this->dnevnikRepo()));
-    }
-
-    public function jsonSchema(): JsonSchemaProvjera
-    {
-        return $this->jednom(JsonSchemaProvjera::class, fn () => new JsonSchemaProvjera($this->korijen . '/schemas'));
-    }
-
-    public function authServis(): AuthServis
-    {
-        return $this->jednom(AuthServis::class, fn () => new AuthServis(
-            $this->korisnici(),
-            $this->auth(),
-            new PrijavaLimiter($this->storage('cache/prijave')),
-            $this->jsonSchema(),
-        ));
-    }
-
-    public function korisniciServis(): KorisniciServis
-    {
-        return $this->jednom(KorisniciServis::class, fn () => new KorisniciServis($this->korisnici(), $this->dnevnik()));
-    }
-
-    public function geokodiranje(): GeokodiranjeServis
-    {
-        return $this->jednom(GeokodiranjeServis::class, fn () => new GeokodiranjeServis(
-            new NominatimKlijent(
-                new HttpKlijent(),
-                (array) $this->config()->get('vanjski.nominatim'),
-                $this->storage('cache') . '/nominatim.lock',
-            ),
-            $this->parkiralistaRepo(),
-        ));
-    }
-
-    public function prognoza(): PrognozaServis
-    {
-        return $this->jednom(PrognozaServis::class, fn () => new PrognozaServis(
-            new OpenMeteoKlijent(new HttpKlijent(), (array) $this->config()->get('vanjski.open_meteo')),
-            $this->prognozeRepo(),
-            (int) $this->config()->get('vanjski.open_meteo.cache_minuta', 30),
-        ));
-    }
-
-    public function parkiralistaServis(): ParkiralistaServis
-    {
-        return $this->jednom(ParkiralistaServis::class, fn () => new ParkiralistaServis(
-            $this->db(),
-            $this->parkiralistaRepo(),
-            $this->geokodiranje(),
-            $this->dnevnik(),
-        ));
-    }
-
-    public function rezervacijeServis(): RezervacijeServis
-    {
-        return $this->jednom(RezervacijeServis::class, fn () => new RezervacijeServis(
-            $this->db(),
-            $this->rezervacijeRepo(),
-            $this->parkiralistaRepo(),
-            $this->jsonSchema(),
-            $this->dnevnik(),
-        ));
-    }
-
-    public function parkiranjaServis(): ParkiranjaServis
-    {
-        return $this->jednom(ParkiranjaServis::class, fn () => new ParkiranjaServis(
-            $this->db(),
-            $this->parkiranjaRepo(),
-            $this->rezervacijeRepo(),
-            $this->parkiralistaRepo(),
-            $this->korisnici(),
-        ));
-    }
-
-    public function sanitizer(): HtmlSanitizer
-    {
-        return $this->jednom(HtmlSanitizer::class, fn () => new HtmlSanitizer($this->storage('cache/htmlpurifier')));
-    }
-
-    public function obavijestiServis(): ObavijestiServis
-    {
-        return $this->jednom(ObavijestiServis::class, fn () => new ObavijestiServis(
-            $this->obavijestiRepo(),
-            $this->kategorijeRepo(),
-            $this->parkiralistaRepo(),
-            $this->sanitizer(),
-            $this->slikeServis(),
-            $this->dnevnik(),
-        ));
-    }
-
-    public function slikeServis(): SlikeServis
-    {
-        return $this->jednom(SlikeServis::class, fn () => new SlikeServis(
-            $this->db(),
-            $this->obavijestiRepo(),
-            $this->storage('uploads'),
-            (int) $this->config()->get('upload.max_bajtova'),
-            (int) $this->config()->get('upload.max_dimenzija'),
-            $this->dnevnik(),
-        ));
-    }
-
-    public function kategorijeServis(): KategorijeServis
-    {
-        return $this->jednom(KategorijeServis::class, fn () => new KategorijeServis($this->kategorijeRepo(), $this->dnevnik()));
     }
 }

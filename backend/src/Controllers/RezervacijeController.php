@@ -34,7 +34,7 @@ final class RezervacijeController extends Kontroler
             $filtri['korisnik_id'] = (int) $korisnik['id']; // korisnik vidi samo svoje rezervacije
         }
 
-        $repo = $this->app->rezervacijeRepo();
+        $repo = $this->app->rezervacijeRepo;
         $repo->oznaciIstekle();
         [$redovi, $ukupno] = $repo->popis($filtri, $paginacija->poStranici, $paginacija->offset());
 
@@ -48,7 +48,7 @@ final class RezervacijeController extends Kontroler
     public function detalji(Request $zahtjev, array $p): Response
     {
         $korisnik = $this->auth()->zahtijevajPrijavu();
-        $repo = $this->app->rezervacijeRepo();
+        $repo = $this->app->rezervacijeRepo;
         $repo->oznaciIstekle();
         $r = $repo->nadji($p['id']);
         if ($r === null) {
@@ -64,7 +64,7 @@ final class RezervacijeController extends Kontroler
     public function stvori(Request $zahtjev): Response
     {
         $korisnik = $this->auth()->zahtijevajPrijavu();
-        $r = $this->app->rezervacijeServis()->stvori($korisnik, $zahtjev->json());
+        $r = $this->app->rezervacijeServis->stvori($korisnik, $zahtjev->json());
 
         return Response::podaci(Prikaz::rezervacija($r, RezervacijeServis::mozeOtkazati($korisnik, $r)), 201);
     }
@@ -73,7 +73,7 @@ final class RezervacijeController extends Kontroler
     public function otkazi(Request $zahtjev, array $p): Response
     {
         $korisnik = $this->auth()->zahtijevajPrijavu();
-        $r = $this->app->rezervacijeServis()->otkazi($korisnik, $p['id']);
+        $r = $this->app->rezervacijeServis->otkazi($korisnik, $p['id']);
 
         return Response::podaci(Prikaz::rezervacija($r, false));
     }

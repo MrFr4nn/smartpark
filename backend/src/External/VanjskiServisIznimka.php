@@ -11,7 +11,6 @@ final class VanjskiServisIznimka extends RuntimeException
 {
     public const NEDOSTUPAN = 'nedostupan';
     public const NEISPRAVAN_ODGOVOR = 'neispravan_odgovor';
-    public const NIJE_PRONADENO = 'nije_pronadeno';
 
     public function __construct(public readonly string $razlog, string $detalji)
     {

@@ -29,7 +29,7 @@ final class ParkiralisteRepository
     {
         $sada = Vrijeme::zaBazu(Vrijeme::sada());
         $sql = "SELECT p.id, p.naziv, p.adresa, p.grad, p.geografska_sirina, p.geografska_duzina,
-                       p.geokodirano, p.geokod_adresa, p.radi_od, p.radi_do, p.aktivno,
+                       p.radi_od, p.radi_do, p.aktivno,
                        (SELECT COUNT(*) FROM parkirna_mjesta m
                          WHERE m.parkiraliste_id = p.id AND m.aktivno = 1) AS broj_mjesta,
                        (SELECT COUNT(*) FROM parkirna_mjesta m
@@ -110,15 +110,6 @@ final class ParkiralisteRepository
         );
     }
 
-    /** @return list<string> */
-    public function gradovi(): array
-    {
-        return array_column(
-            $this->db->svi('SELECT DISTINCT grad FROM parkiralista WHERE aktivno = 1 ORDER BY grad'),
-            'grad',
-        );
-    }
-
     /** @param array<string, mixed> $p */
     public function stvori(array $p): int
     {
@@ -141,7 +132,7 @@ final class ParkiralisteRepository
     public function azuriraj(int $id, array $polja): void
     {
         $dopusteno = ['naziv', 'adresa', 'grad', 'geografska_sirina', 'geografska_duzina', 'radi_od', 'radi_do',
-            'aktivno', 'geokodirano', 'geokod_adresa'];
+            'aktivno'];
         $set = [];
         $parametri = ['id' => $id];
         foreach ($polja as $stupac => $vrijednost) {

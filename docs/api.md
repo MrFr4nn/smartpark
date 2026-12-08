@@ -100,7 +100,6 @@ Poruke su na hrvatskom i mogu se prikazati korisniku. Nikad ne sadrže SQL, puta
 | 409 | `SUKOB` (+ precizniji kod) | radnja je u sukobu sa stanjem podataka (vidi pojedine rute) |
 | 413 | `PREVELIKA_DATOTEKA` | slika je veća od 2 MB |
 | 415 | `NEPODRZANI_TIP` | slika nije JPEG, PNG ni WebP, ili tijelo nije JSON |
-| 429 | `PREVISE_POKUSAJA` | previše neuspjelih prijava; pokušati kasnije |
 | 500 | `GRESKA_POSLUZITELJA` | neočekivana greška (detalji su samo u logu poslužitelja) |
 | 503 | `SERVIS_NEDOSTUPAN` | vanjski servis ne odgovara, a nema spremljenih podataka |
 
@@ -194,7 +193,7 @@ Odgovor `200`:
 ```json
 { "data": { "korisnik": { "id": 4, "ime": "Karlo", "prezime": "Korisnik", "email": "korisnik1@example.test", "uloga": "korisnik", "aktivan": true, "stvoreno": "2026-12-01T20:00:00+01:00" }, "csrf_token": "novi-token" } }
 ```
-Greške: `400 VALIDACIJA`, `401 POGRESNI_PODACI` (ista poruka za nepostojeći e-mail i pogrešnu lozinku), `403 RACUN_DEAKTIVIRAN`, `403 CSRF`, `429 PREVISE_POKUSAJA` (nakon 5 neuspjelih pokušaja za isti e-mail unutar 15 minuta).
+Greške: `400 VALIDACIJA`, `401 POGRESNI_PODACI` (ista poruka za nepostojeći e-mail i pogrešnu lozinku), `403 RACUN_DEAKTIVIRAN`, `403 CSRF`.
 
 ### `POST /auth/odjava`
 Ovlast: prijavljeni (CSRF). Briše sesiju i kolačić. Odgovor `204`.
@@ -264,15 +263,10 @@ Primjer: `GET /api/v1/parkiralista?grad=Zagreb&po_stranici=100`
 
 Odgovor `200`: `{ "data": [ ...parkiralište ], "meta": { ... } }`. Ako nema rezultata, `data` je `[]` (nije 404). Greške: `400 VALIDACIJA` (npr. nepoznat `tip`).
 
-### `GET /parkiralista/gradovi`
-Ovlast: svi. Popis gradova s aktivnim parkiralištima, za padajući izbornik.
-
-Odgovor `200`: `{ "data": ["Sisak", "Zagreb"] }`
-
 ### `GET /parkiralista/{id}`
 Ovlast: svi (deaktivirano parkiralište vidi samo administrator).
 
-Odgovor `200`: parkiralište proširenom poljem `po_tipu` i podacima o geokodiranju:
+Odgovor `200`: parkiralište prošireno poljem `po_tipu`:
 ```json
 {
   "data": {
@@ -294,12 +288,11 @@ Odgovor `200`: parkiralište proširenom poljem `po_tipu` i podacima o geokodira
       "standardno": { "ukupno": 6, "slobodno": 5 },
       "elektricno": { "ukupno": 1, "slobodno": 1 },
       "invalidsko": { "ukupno": 1, "slobodno": 1 }
-    },
-    "geokodirano": null
+    }
   }
 }
 ```
-`geokodirano` je vrijeme zadnjeg uspješnog dohvata koordinata s Nominatima, ili `null` ako su koordinate unesene ručno. Greške: `404 NIJE_PRONADENO`.
+Greške: `404 NIJE_PRONADENO`.
 
 ### `GET /parkiralista/{id}/mjesta`
 Ovlast: svi. Popis mjesta s trenutnim stanjem.
@@ -354,24 +347,26 @@ Ovlast: svi. Svi cjenici, od najnovijeg prema starijima.
 ```
 
 ### `POST /parkiralista`
-Ovlast: administrator (CSRF). Ako koordinate nisu poslane, poslužitelj ih dohvaća s **Nominatima** iz adrese i grada.
+Ovlast: administrator (CSRF). Koordinate su obavezne jer se parkiralište prikazuje na karti.
 
 Zahtjev:
 ```json
-{ "naziv": "Parkiralište Jarun", "adresa": "Aleja Matije Ljubeka 1", "grad": "Zagreb", "radi_od": "06:00", "radi_do": "23:00" }
+{
+  "naziv": "Parkiralište Jarun",
+  "adresa": "Aleja Matije Ljubeka 1",
+  "grad": "Zagreb",
+  "geografska_sirina": 45.7834,
+  "geografska_duzina": 15.9213,
+  "radi_od": "06:00",
+  "radi_do": "23:00"
+}
 ```
-Opcionalno: `geografska_sirina` (−90 do 90) i `geografska_duzina` (−180 do 180), uvijek oboje zajedno.
+`geografska_sirina` je broj od −90 do 90, a `geografska_duzina` od −180 do 180. `radi_od` i `radi_do` nisu obavezni (zadano `00:00` – `24:00`).
 
-Odgovor `201`: `{ "data": { ...parkiralište }, "geokodiranje": { "uspjeh": true, "poruka": null } }`
-
-Ako Nominatim ne odgovori ili ne nađe adresu, parkiralište se **ipak stvara**, bez koordinata:
-```json
-"geokodiranje": { "uspjeh": false, "poruka": "Servis za geokodiranje trenutno nije dostupan. Koordinate možete unijeti ručno." }
-```
-Greške: `400 VALIDACIJA` (npr. `radi_do` nije nakon `radi_od`), `401`, `403`.
+Odgovor `201`: `{ "data": { ...parkiralište } }`. Greške: `400 VALIDACIJA` (npr. nedostaju koordinate ili `radi_do` nije nakon `radi_od`), `401`, `403`.
 
 ### `PATCH /parkiralista/{id}`
-Ovlast: administrator (CSRF). Bilo koje polje iz `POST`-a, plus `aktivno` (bool). Ako se promijene adresa ili grad bez novih koordinata, adresa se ponovno geokodira (polje `geokodiranje` u odgovoru).
+Ovlast: administrator (CSRF). Bilo koje polje iz `POST`-a, plus `aktivno` (bool).
 
 Odgovor `200`. Greške: `400`, `401`, `403`, `404`, `409 PARKIRALISTE_U_UPORABI` (deaktivacija dok ima vozila ili aktivnih budućih rezervacija).
 
@@ -379,11 +374,6 @@ Odgovor `200`. Greške: `400`, `401`, `403`, `404`, `409 PARKIRALISTE_U_UPORABI`
 Ovlast: administrator (CSRF). Parkiralište se **deaktivira** i nestaje iz javnog prikaza. Ne briše se, jer povijest parkiranja i obračuna mora ostati sačuvana. Odgovor `204`.
 
 Greške: `401`, `403`, `404`, `409 PARKIRALISTE_U_UPORABI`.
-
-### `POST /parkiralista/{id}/geokodiraj`
-Ovlast: administrator (CSRF). Ponovno dohvaća koordinate s Nominatima.
-
-Odgovor `200`: `{ "data": { ...parkiralište }, "geokodiranje": { "uspjeh": true, "poruka": null } }`. Greške: `401`, `403`, `404`, `503 SERVIS_NEDOSTUPAN`.
 
 ### `POST /parkiralista/{id}/mjesta`
 Ovlast: administrator (CSRF).
@@ -729,9 +719,6 @@ Parametri: `pretraga` (ime, prezime, e-mail), `uloga` (`korisnik` \| `radnik` \|
 
 Odgovor `200`: popis objekata korisnik sa straničenjem.
 
-### `GET /korisnici/{id}`
-Odgovor `200`: korisnik, s brojem rezervacija i parkiranja (`broj_rezervacija`, `broj_parkiranja`). Greške: `404`.
-
 ### `PATCH /korisnici/{id}`
 CSRF. Mijenja ulogu i/ili aktivnost.
 
@@ -817,7 +804,7 @@ Radnje koje se bilježe:
 | Entitet | Radnje |
 |---|---|
 | `korisnik` | `promjena_uloge`, `aktivacija`, `deaktivacija` |
-| `parkiraliste` | `stvaranje`, `izmjena`, `deaktivacija`, `geokodiranje` |
+| `parkiraliste` | `stvaranje`, `izmjena`, `deaktivacija` |
 | `mjesto` | `stvaranje`, `izmjena` |
 | `cjenik` | `stvaranje` |
 | `kategorija` | `stvaranje`, `izmjena`, `brisanje` |
@@ -840,7 +827,6 @@ Sve putanje su relativne na `/api/v1`. „CSRF“ znači da je potrebno zaglavlj
 | PATCH | `/profil` | prijavljeni, CSRF |
 | PUT | `/profil/lozinka` | prijavljeni, CSRF |
 | GET | `/parkiralista` | svi |
-| GET | `/parkiralista/gradovi` | svi |
 | GET | `/parkiralista/{id}` | svi |
 | GET | `/parkiralista/{id}/mjesta` | svi |
 | GET | `/parkiralista/{id}/dostupnost` | svi |
@@ -849,7 +835,6 @@ Sve putanje su relativne na `/api/v1`. „CSRF“ znači da je potrebno zaglavlj
 | POST | `/parkiralista` | administrator, CSRF |
 | PATCH | `/parkiralista/{id}` | administrator, CSRF |
 | DELETE | `/parkiralista/{id}` | administrator, CSRF |
-| POST | `/parkiralista/{id}/geokodiraj` | administrator, CSRF |
 | POST | `/parkiralista/{id}/mjesta` | administrator, CSRF |
 | PATCH | `/mjesta/{id}` | administrator, CSRF |
 | POST | `/parkiralista/{id}/cjenici` | administrator, CSRF |
@@ -876,7 +861,6 @@ Sve putanje su relativne na `/api/v1`. „CSRF“ znači da je potrebno zaglavlj
 | PATCH | `/kategorije/{id}` | administrator, CSRF |
 | DELETE | `/kategorije/{id}` | administrator, CSRF |
 | GET | `/korisnici` | administrator |
-| GET | `/korisnici/{id}` | administrator |
 | PATCH | `/korisnici/{id}` | administrator, CSRF |
 | GET | `/uloge` | administrator |
 | GET | `/statistika/zauzetost` | administrator |
@@ -884,4 +868,4 @@ Sve putanje su relativne na `/api/v1`. „CSRF“ znači da je potrebno zaglavlj
 | GET | `/statistika/potraznja` | administrator |
 | GET | `/dnevnik` | administrator |
 
-Ukupno: **51 krajnja točka**.
+Ukupno: **48 krajnjih točaka**.

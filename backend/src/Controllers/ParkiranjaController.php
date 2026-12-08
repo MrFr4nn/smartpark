@@ -34,7 +34,7 @@ final class ParkiranjaController extends Kontroler
             $filtri['korisnik_id'] = (int) $korisnik['id']; // korisnik vidi samo vlastitu povijest
         }
 
-        [$redovi, $ukupno, $iznos] = $this->app->parkiranjaRepo()->popis($filtri, $paginacija->poStranici, $paginacija->offset());
+        [$redovi, $ukupno, $iznos] = $this->app->parkiranjaRepo->popis($filtri, $paginacija->poStranici, $paginacija->offset());
 
         return Response::popis(
             array_map([Prikaz::class, 'parkiranje'], $redovi),
@@ -57,14 +57,14 @@ final class ParkiranjaController extends Kontroler
             $korisnikId = $trazeni;
         }
 
-        return Response::podaci($this->app->parkiranjaRepo()->troskovi($korisnikId));
+        return Response::podaci($this->app->parkiranjaRepo->troskovi($korisnikId));
     }
 
     public function ulaz(Request $zahtjev): Response
     {
         $radnik = $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
 
-        return Response::podaci(Prikaz::parkiranje($this->app->parkiranjaServis()->ulaz($radnik, $zahtjev->json())), 201);
+        return Response::podaci(Prikaz::parkiranje($this->app->parkiranjaServis->ulaz($radnik, $zahtjev->json())), 201);
     }
 
     /** @param array{id: int} $p */
@@ -72,6 +72,6 @@ final class ParkiranjaController extends Kontroler
     {
         $this->auth()->zahtijevajUlogu(Auth::RADNIK, Auth::ADMIN);
 
-        return Response::podaci(Prikaz::parkiranje($this->app->parkiranjaServis()->izlaz($p['id'])));
+        return Response::podaci(Prikaz::parkiranje($this->app->parkiranjaServis->izlaz($p['id'])));
     }
 }

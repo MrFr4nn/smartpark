@@ -22,7 +22,6 @@ final class AuthServis
     public function __construct(
         private readonly KorisnikRepository $korisnici,
         private readonly Auth $auth,
-        private readonly PrijavaLimiter $limiter,
         private readonly JsonSchemaProvjera $schema,
     ) {
     }
@@ -71,18 +70,9 @@ final class AuthServis
         $v->provjeri();
         $email = mb_strtolower($email);
 
-        $cekaj = $this->limiter->blokiranoJos($email);
-        if ($cekaj > 0) {
-            throw new HttpException(429, 'PREVISE_POKUSAJA', sprintf(
-                'Previše neuspjelih pokušaja prijave. Pokušajte ponovno za %d min.',
-                (int) ceil($cekaj / 60),
-            ), [], ['Retry-After' => (string) $cekaj]);
-        }
-
         $korisnik = $this->korisnici->nadjiPoEmailu($email);
         $ispravno = password_verify($lozinka, $korisnik['lozinka_hash'] ?? self::LAZNI_HASH);
         if ($korisnik === null || !$ispravno) {
-            $this->limiter->zabiljeziNeuspjeh($email);
             throw new HttpException(401, 'POGRESNI_PODACI', 'Pogrešan e-mail ili lozinka.');
         }
         if (!(bool) $korisnik['aktivan']) {
@@ -94,7 +84,6 @@ final class AuthServis
             $this->korisnici->postaviLozinku((int) $korisnik['id'], $korisnik['lozinka_hash']);
         }
 
-        $this->limiter->ocisti($email);
         $this->auth->prijavi($korisnik); // novi ID sesije
 
         return ['korisnik' => $korisnik, 'csrf_token' => Csrf::obnovi()];

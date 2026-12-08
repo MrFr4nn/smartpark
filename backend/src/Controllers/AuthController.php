@@ -18,14 +18,14 @@ final class AuthController extends Kontroler
 
     public function registracija(Request $zahtjev): Response
     {
-        $korisnik = $this->app->authServis()->registriraj($zahtjev->json());
+        $korisnik = $this->app->authServis->registriraj($zahtjev->json());
 
         return Response::podaci(Prikaz::korisnik($korisnik), 201);
     }
 
     public function prijava(Request $zahtjev): Response
     {
-        $rezultat = $this->app->authServis()->prijavi($zahtjev->json());
+        $rezultat = $this->app->authServis->prijavi($zahtjev->json());
 
         return Response::podaci([
             'korisnik'   => Prikaz::korisnik($rezultat['korisnik']),
@@ -35,7 +35,7 @@ final class AuthController extends Kontroler
 
     public function odjava(Request $zahtjev): Response
     {
-        $this->app->authServis()->odjavi();
+        $this->app->authServis->odjavi();
 
         return Response::bezSadrzaja();
     }
@@ -49,13 +49,13 @@ final class AuthController extends Kontroler
     {
         $korisnik = $this->auth()->zahtijevajPrijavu();
 
-        return Response::podaci(Prikaz::korisnik($this->app->authServis()->urediProfil($korisnik, $zahtjev->json())));
+        return Response::podaci(Prikaz::korisnik($this->app->authServis->urediProfil($korisnik, $zahtjev->json())));
     }
 
     public function promijeniLozinku(Request $zahtjev): Response
     {
         $korisnik = $this->auth()->zahtijevajPrijavu();
-        $this->app->authServis()->promijeniLozinku($korisnik, $zahtjev->json());
+        $this->app->authServis->promijeniLozinku($korisnik, $zahtjev->json());
 
         return Response::bezSadrzaja();
     }

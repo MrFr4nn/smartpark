@@ -28,21 +28,9 @@ final class AdminController extends Kontroler
         ];
         $v->provjeri();
 
-        [$redovi, $ukupno] = $this->app->korisnici()->popis($filtri, $paginacija->poStranici, $paginacija->offset());
+        [$redovi, $ukupno] = $this->app->korisnici->popis($filtri, $paginacija->poStranici, $paginacija->offset());
 
         return Response::popis(array_map([Prikaz::class, 'korisnik'], $redovi), $paginacija->meta($ukupno));
-    }
-
-    /** @param array{id: int} $p */
-    public function korisnik(Request $zahtjev, array $p): Response
-    {
-        $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-        $k = $this->app->korisnici()->nadji($p['id']);
-        if ($k === null) {
-            throw HttpException::nijePronadeno('Korisnik ne postoji.');
-        }
-
-        return Response::podaci(Prikaz::korisnik($k) + $this->app->korisnici()->brojevi($p['id']));
     }
 
     /** @param array{id: int} $p */
@@ -50,7 +38,7 @@ final class AdminController extends Kontroler
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
 
-        return Response::podaci(Prikaz::korisnik($this->app->korisniciServis()->uredi($admin, $p['id'], $zahtjev->json())));
+        return Response::podaci(Prikaz::korisnik($this->app->korisniciServis->uredi($admin, $p['id'], $zahtjev->json())));
     }
 
     public function uloge(Request $zahtjev): Response
@@ -59,7 +47,7 @@ final class AdminController extends Kontroler
 
         return Response::podaci(array_map(
             static fn (array $u) => ['id' => (int) $u['id'], 'naziv' => $u['naziv']],
-            $this->app->korisnici()->uloge(),
+            $this->app->korisnici->uloge(),
         ));
     }
 
@@ -77,7 +65,7 @@ final class AdminController extends Kontroler
         ];
         $v->provjeri();
 
-        [$redovi, $ukupno] = $this->app->dnevnikRepo()->popis($filtri, $paginacija->poStranici, $paginacija->offset());
+        [$redovi, $ukupno] = $this->app->dnevnikRepo->popis($filtri, $paginacija->poStranici, $paginacija->offset());
 
         return Response::popis(array_map([Prikaz::class, 'dnevnik'], $redovi), $paginacija->meta($ukupno));
     }

@@ -10,7 +10,6 @@ use SmartPark\Core\Paginacija;
 use SmartPark\Core\Request;
 use SmartPark\Core\Response;
 use SmartPark\Core\Validator;
-use SmartPark\Core\Vrijeme;
 use SmartPark\Prikaz\Prikaz;
 use SmartPark\Services\ParkiralistaServis;
 use SmartPark\Services\PrognozaServis;
@@ -19,7 +18,7 @@ final class ParkiralistaController extends Kontroler
 {
     private function servis(): ParkiralistaServis
     {
-        return $this->app->parkiralistaServis();
+        return $this->app->parkiralistaServis;
     }
 
     private function jeAdmin(): bool
@@ -37,20 +36,14 @@ final class ParkiralistaController extends Kontroler
         return Response::popis(array_map([Prikaz::class, 'parkiraliste'], $redovi), $paginacija->meta($ukupno));
     }
 
-    public function gradovi(Request $zahtjev): Response
-    {
-        return Response::podaci($this->app->parkiralistaRepo()->gradovi());
-    }
-
     /** @param array{id: int} $p */
     public function detalji(Request $zahtjev, array $p): Response
     {
         $parkiraliste = $this->servis()->dohvati($p['id'], $this->jeAdmin());
-        $mjesta = $this->app->parkiralistaRepo()->mjesta($p['id'], false);
+        $mjesta = $this->app->parkiralistaRepo->mjesta($p['id'], false);
 
         return Response::podaci(Prikaz::parkiraliste($parkiraliste) + [
-            'po_tipu'     => ParkiralistaServis::poTipu($mjesta),
-            'geokodirano' => Vrijeme::iso($parkiraliste['geokodirano']),
+            'po_tipu' => ParkiralistaServis::poTipu($mjesta),
         ]);
     }
 
@@ -62,7 +55,7 @@ final class ParkiralistaController extends Kontroler
 
         return Response::podaci(array_map(
             [Prikaz::class, 'mjesto'],
-            $this->app->parkiralistaRepo()->mjesta($p['id'], $admin),
+            $this->app->parkiralistaRepo->mjesta($p['id'], $admin),
         ));
     }
 
@@ -93,7 +86,7 @@ final class ParkiralistaController extends Kontroler
     {
         $this->servis()->dohvati($p['id'], $this->jeAdmin());
 
-        return Response::podaci(array_map([Prikaz::class, 'cjenik'], $this->app->parkiralistaRepo()->cjenici($p['id'])));
+        return Response::podaci(array_map([Prikaz::class, 'cjenik'], $this->app->parkiralistaRepo->cjenici($p['id'])));
     }
 
     /** @param array{id: int} $p */
@@ -109,7 +102,7 @@ final class ParkiralistaController extends Kontroler
         $trazena = $zahtjev->parametar('simuliraj');
         if ($trazena !== null) {
             $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-            if (!(bool) $this->app->config()->get('app.demo', false)) {
+            if (!(bool) $this->app->config->get('app.demo', false)) {
                 throw HttpException::zabranjeno('Simulacija kvara dostupna je samo u demo načinu.');
             }
             $v = new Validator(['simuliraj' => $trazena], true);
@@ -117,7 +110,7 @@ final class ParkiralistaController extends Kontroler
             $v->provjeri();
         }
 
-        return Response::podaci($this->app->prognoza()->prognoza($parkiraliste, $simulacija));
+        return Response::podaci($this->app->prognoza->prognoza($parkiraliste, $simulacija));
     }
 
     // ---- administracija ----
@@ -125,18 +118,17 @@ final class ParkiralistaController extends Kontroler
     public function stvori(Request $zahtjev): Response
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-        [$p, $geo] = $this->servis()->stvori($admin, $zahtjev->json());
+        $p = $this->servis()->stvori($admin, $zahtjev->json());
 
-        return Response::podaci(Prikaz::parkiraliste($p), 201, ['geokodiranje' => $geo]);
+        return Response::podaci(Prikaz::parkiraliste($p), 201);
     }
 
     /** @param array{id: int} $p */
     public function uredi(Request $zahtjev, array $p): Response
     {
         $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-        [$parkiraliste, $geo] = $this->servis()->uredi($admin, $p['id'], $zahtjev->json());
 
-        return Response::podaci(Prikaz::parkiraliste($parkiraliste), 200, ['geokodiranje' => $geo]);
+        return Response::podaci(Prikaz::parkiraliste($this->servis()->uredi($admin, $p['id'], $zahtjev->json())));
     }
 
     /** @param array{id: int} $p */
@@ -146,15 +138,6 @@ final class ParkiralistaController extends Kontroler
         $this->servis()->deaktiviraj($admin, $p['id']);
 
         return Response::bezSadrzaja();
-    }
-
-    /** @param array{id: int} $p */
-    public function geokodiraj(Request $zahtjev, array $p): Response
-    {
-        $admin = $this->auth()->zahtijevajUlogu(Auth::ADMIN);
-        [$parkiraliste, $geo] = $this->servis()->geokodiraj($admin, $p['id']);
-
-        return Response::podaci(Prikaz::parkiraliste($parkiraliste), 200, ['geokodiranje' => $geo]);
     }
 
     /** @param array{id: int} $p */

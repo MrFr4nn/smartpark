@@ -24,7 +24,7 @@ abstract class Kontroler
 
     protected function auth(): Auth
     {
-        return $this->app->auth();
+        return $this->app->auth;
     }
 
     /**
