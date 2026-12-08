@@ -74,6 +74,7 @@ final class Response
     {
         http_response_code($this->status);
 
+        header_remove('X-Powered-By');
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: DENY');
         header('Referrer-Policy: no-referrer');
@@ -86,7 +87,8 @@ final class Response
         }
 
         if ($this->status === 204) {
-            // 204 nema tijela ni Content-Type
+            // 204 nema tijela ni Content-Type (bez default_mimetype PHP bi dodao text/html)
+            ini_set('default_mimetype', '');
             header_remove('Content-Type');
             return;
         }

@@ -95,7 +95,8 @@ final class JsonSchemaProvjera
         $greske[$polje] ??= match ($greska->keyword()) {
             'type'                 => 'Neispravan tip podatka (očekivano: ' . implode(' ili ', (array) ($args['expected'] ?? [])) . ').',
             'enum', 'const'        => 'Nedopuštena vrijednost.',
-            'pattern', 'format'    => 'Neispravan format.',
+            'format'               => ($args['format'] ?? '') === 'email' ? 'Neispravna e-mail adresa.' : 'Neispravan format.',
+            'pattern'              => 'Neispravan format.',
             'minimum'              => 'Vrijednost mora biti najmanje ' . ($args['min'] ?? '') . '.',
             'exclusiveMinimum'     => 'Vrijednost mora biti veća od ' . ($args['min'] ?? '') . '.',
             'maximum'              => 'Vrijednost smije biti najviše ' . ($args['max'] ?? '') . '.',
