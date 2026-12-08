@@ -35,7 +35,6 @@ function Obavijesti() {
   return (
     <>
       <h1>Obavijesti</h1>
-      <p className="napomena">Prikazani su privremeni demonstracijski podaci. Sustav još nije povezan s bazom.</p>
 
       <div className="filtri">
         <div className="polje">

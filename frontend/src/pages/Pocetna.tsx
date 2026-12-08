@@ -37,7 +37,6 @@ function Pocetna() {
       </div>
 
       <h2>Najnovije obavijesti</h2>
-      <p className="napomena">Privremeni demonstracijski podaci.</p>
       {ucitavanje && <p role="status">Učitavanje…</p>}
       {greska && <p role="alert" className="greska">Obavijesti trenutno nisu dostupne.</p>}
       {!ucitavanje && najnovije?.length === 0 && <p>Trenutno nema obavijesti.</p>}

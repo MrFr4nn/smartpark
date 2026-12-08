@@ -1,6 +1,6 @@
-import { privremenaParkiralista } from '../data/privremenaParkiralista'
+import { api, dohvatiIliNull } from './klijent'
 
-// nazivi polja odgovaraju stupcima tablice "parkiralista"
+// nazivi polja odgovaraju odgovoru GET /api/v1/parkiralista (docs/api.md)
 export type Parkiraliste = {
   id: number
   naziv: string
@@ -10,18 +10,31 @@ export type Parkiraliste = {
   geografska_duzina: number | null
   radi_od: string
   radi_do: string
+  otvoreno_sada: boolean
   broj_mjesta: number
-  cijena_po_satu: number
+  slobodno_mjesta: number
+  cijena_po_satu: number | null
   dnevni_maksimum: number | null
 }
 
-// Jedino mjesto s kojeg stranice dobivaju parkiralista.
-// TODO: zamijeniti pozivom GET /api/v1/parkiralista i obrisati privremene podatke.
-export async function dohvatiParkiralista(): Promise<Parkiraliste[]> {
-  return privremenaParkiralista
+export type Prognoza = {
+  dohvaceno: string
+  zastarjelo: boolean
+  trenutno: { temperatura: number; oborine: number; vjetar: number; opis: string }
+  izvor: string
 }
 
-// TODO: GET /api/v1/parkiralista/{id}
+// Jedino mjesto s kojeg stranice dobivaju parkiralista.
+// Za kartu trebaju sva parkiralista odjednom, pa se trazi do 100 po stranici.
+export async function dohvatiParkiralista(): Promise<Parkiraliste[]> {
+  return (await api<Parkiraliste[]>('GET', '/parkiralista?po_stranici=100')).data
+}
+
 export async function dohvatiParkiraliste(id: number): Promise<Parkiraliste | null> {
-  return privremenaParkiralista.find((p) => p.id === id) ?? null
+  return dohvatiIliNull<Parkiraliste>(`/parkiralista/${id}`)
+}
+
+// Open-Meteo preko vlastitog API-ja; pri kvaru servisa dolaze zadnji spremljeni podaci (zastarjelo: true)
+export async function dohvatiPrognozu(id: number): Promise<Prognoza> {
+  return (await api<Prognoza>('GET', `/parkiralista/${id}/vrijeme`)).data
 }

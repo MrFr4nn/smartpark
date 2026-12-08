@@ -1,6 +1,17 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { odjavi } from '../api/auth'
+import { useKorisnik } from '../utils/korisnik'
 
 function Layout() {
+  const { korisnik, postaviKorisnika } = useKorisnik()
+  const navigiraj = useNavigate()
+
+  async function odjava() {
+    await odjavi().catch(() => {}) // i ako sesija vec istekla, korisnik je odjavljen
+    postaviKorisnika(null)
+    navigiraj('/')
+  }
+
   return (
     <>
       <header className="zaglavlje">
@@ -11,8 +22,17 @@ function Layout() {
             <NavLink to="/parkiralista">Parkirališta</NavLink>
             <NavLink to="/obavijesti">Obavijesti</NavLink>
             <NavLink to="/o-projektu">O projektu</NavLink>
-            <NavLink to="/prijava">Prijava</NavLink>
-            <NavLink to="/registracija">Registracija</NavLink>
+            {korisnik ? (
+              <>
+                <span>{korisnik.ime} ({korisnik.uloga})</span>
+                <button type="button" className="gumb" onClick={odjava}>Odjava</button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/prijava">Prijava</NavLink>
+                <NavLink to="/registracija">Registracija</NavLink>
+              </>
+            )}
           </nav>
         </div>
       </header>

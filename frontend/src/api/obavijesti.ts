@@ -1,4 +1,4 @@
-import { privremeneKategorije, privremeneObavijesti } from '../data/privremeneObavijesti'
+import { api, dohvatiIliNull } from './klijent'
 
 export type Kategorija = { id: number; naziv: string }
 
@@ -22,32 +22,20 @@ export type StranicaObavijesti = {
 
 const PO_STRANICI = 5
 
-// TODO: sve tri funkcije zamijeniti pozivima API-ja.
-// Filtriranje i stranicenje tada obavlja posluzitelj.
+// Filtriranje i stranicenje obavlja posluzitelj; javni API vraca samo objavljene obavijesti.
 export async function dohvatiObavijesti(upit: Upit): Promise<StranicaObavijesti> {
-  const pojam = upit.pretraga.trim().toLocaleLowerCase('hr')
-  const filtrirane = privremeneObavijesti
-    .filter((o) => upit.kategorijaId === null || o.kategorija.id === upit.kategorijaId)
-    .filter((o) => {
-      const tekst = `${o.naslov} ${o.sadrzaj.replace(/<[^>]*>/g, ' ')}`
-      return tekst.toLocaleLowerCase('hr').includes(pojam)
-    })
-    .sort((a, b) => b.objavljeno.localeCompare(a.objavljeno))
+  const parametri = new URLSearchParams({ stranica: String(upit.stranica), po_stranici: String(PO_STRANICI) })
+  if (upit.pretraga.trim()) parametri.set('pretraga', upit.pretraga.trim())
+  if (upit.kategorijaId !== null) parametri.set('kategorija_id', String(upit.kategorijaId))
 
-  const ukupnoStranica = Math.max(1, Math.ceil(filtrirane.length / PO_STRANICI))
-  const stranica = Math.min(Math.max(1, upit.stranica), ukupnoStranica)
-  const pocetak = (stranica - 1) * PO_STRANICI
-
-  return {
-    data: filtrirane.slice(pocetak, pocetak + PO_STRANICI),
-    meta: { stranica, ukupno_stranica: ukupnoStranica, ukupno: filtrirane.length },
-  }
+  const odgovor = await api<Obavijest[]>('GET', `/obavijesti?${parametri}`)
+  return { data: odgovor.data, meta: odgovor.meta as StranicaObavijesti['meta'] }
 }
 
 export async function dohvatiObavijest(id: number): Promise<Obavijest | null> {
-  return privremeneObavijesti.find((o) => o.id === id) ?? null
+  return dohvatiIliNull<Obavijest>(`/obavijesti/${id}`)
 }
 
 export async function dohvatiKategorije(): Promise<Kategorija[]> {
-  return privremeneKategorije
+  return (await api<Kategorija[]>('GET', '/kategorije')).data
 }

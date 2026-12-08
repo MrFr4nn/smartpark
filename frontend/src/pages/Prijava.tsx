@@ -1,12 +1,21 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Polje from '../components/Polje'
+import { prijavi } from '../api/auth'
+import { useKorisnik } from '../utils/korisnik'
 import { useObrazac } from '../utils/useObrazac'
 import { provjeriPrijavu } from '../utils/validacija'
 
 function Prijava() {
-  const { vrijednosti, greske, poruka, promjena, posalji } = useObrazac(
+  const { postaviKorisnika } = useKorisnik()
+  const navigiraj = useNavigate()
+  const { vrijednosti, greske, poruka, salje, promjena, posalji } = useObrazac(
     { email: '', lozinka: '' },
     provjeriPrijavu,
+    async ({ email, lozinka }) => {
+      postaviKorisnika(await prijavi(email, lozinka))
+      navigiraj('/')
+      return ''
+    },
   )
 
   return (
@@ -17,7 +26,7 @@ function Prijava() {
           value={vrijednosti.email} onChange={promjena} greska={greske.email} />
         <Polje id="lozinka" oznaka="Lozinka" type="password" autoComplete="current-password"
           value={vrijednosti.lozinka} onChange={promjena} greska={greske.lozinka} />
-        <button type="submit" className="gumb">Prijavi se</button>
+        <button type="submit" className="gumb" disabled={salje}>Prijavi se</button>
       </form>
       <p role="status">{poruka}</p>
       <p>Nemate račun? <Link to="/registracija">Registrirajte se</Link></p>

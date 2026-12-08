@@ -1,12 +1,17 @@
 import { Link } from 'react-router-dom'
 import Polje from '../components/Polje'
+import { registriraj } from '../api/auth'
 import { useObrazac } from '../utils/useObrazac'
 import { provjeriRegistraciju } from '../utils/validacija'
 
 function Registracija() {
-  const { vrijednosti, greske, poruka, promjena, posalji } = useObrazac(
+  const { vrijednosti, greske, poruka, salje, promjena, posalji } = useObrazac(
     { ime: '', prezime: '', email: '', lozinka: '', potvrda: '' },
     provjeriRegistraciju,
+    async ({ ime, prezime, email, lozinka }) => {
+      await registriraj({ ime, prezime, email, lozinka })
+      return 'Račun je otvoren. Sada se možete prijaviti.'
+    },
   )
 
   return (
@@ -24,7 +29,7 @@ function Registracija() {
           value={vrijednosti.lozinka} onChange={promjena} greska={greske.lozinka} />
         <Polje id="potvrda" oznaka="Ponovite lozinku" type="password" autoComplete="new-password"
           value={vrijednosti.potvrda} onChange={promjena} greska={greske.potvrda} />
-        <button type="submit" className="gumb">Registriraj se</button>
+        <button type="submit" className="gumb" disabled={salje}>Registriraj se</button>
       </form>
       <p role="status">{poruka}</p>
       <p>Već imate račun? <Link to="/prijava">Prijavite se</Link></p>

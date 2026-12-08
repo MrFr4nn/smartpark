@@ -35,7 +35,7 @@ frontend/                 React aplikacija
 - **PHP 8.2** s ekstenzijama `pdo_mysql`, `curl`, `fileinfo`, `mbstring`, `json`, `openssl` i `zip` (zip treba Composeru). U XAMPP-u su sve osim `zip` uključene; za `zip` u `C:\xampp\php\php.ini` ukloniti `;` ispred `extension=zip`.
 - **Composer 2**
 - **MariaDB 10.4+ ili MySQL 8** (XAMPP)
-- **Node.js 20+** (za frontend)
+- **Node.js 22 LTS** (za frontend; Vite 8 ne radi na Node.js 20.10 i starijim)
 
 Ako je u PATH-u neki drugi PHP, provjeriti da `php -v` pokazuje XAMPP-ov PHP 8.2 (`C:\xampp\php` treba biti prvi u PATH-u).
 
@@ -76,10 +76,10 @@ Može se koristiti i Apache iz XAMPP-a: `DocumentRoot` (ili alias) usmjeriti na 
 
 **Frontend** (iz mape `frontend`):
 ```
-npm install
+npm ci
 npm run dev
 ```
-Vite proxy prosljeđuje `/api` na `http://localhost:8000` (vidi `docs/api.md`, odjeljak 1).
+Aplikacija je na <http://localhost:5173>. Vite proxy prosljeđuje `/api` na `http://localhost:8000` (vidi `docs/api.md`, odjeljak 1), pa backend mora biti pokrenut.
 
 ## Testovi
 Iz mape `backend`:
@@ -131,4 +131,4 @@ Točne verzije su u `backend/composer.lock`. Biblioteke frontenda su u `frontend
 - [docs/er-dijagram.png](docs/er-dijagram.png) – ER dijagram baze
 
 ## Korištenje AI alata
-Claude je korišten kao pomoć pri planiranju i izradi sheme baze, testnih podataka i dijelova koda za dizajn. Pri izradi backenda (Claude Code) korišten je za planiranje strukture API-ja, pisanje i pregled PHP koda, dokumentacije i testova. Sav generirani kod pregledan je, provjeren testovima i prilagođen projektu. U AI alate nisu unošene stvarne lozinke ni osobni podaci.
+Claude je korišten kao pomoć pri planiranju i izradi sheme baze, testnih podataka i dijelova koda za dizajn. Pri izradi backenda (Claude Code) korišten je za planiranje strukture API-ja, pisanje i pregled PHP koda, dokumentacije i testova te za povezivanje frontenda s API-jem. Sav generirani kod pregledan je, provjeren testovima i prilagođen projektu. U AI alate nisu unošene stvarne lozinke ni osobni podaci.

@@ -36,7 +36,6 @@ function ParkiralistaStranica() {
   return (
     <>
       <h1>Parkirališta</h1>
-      <p className="napomena">Prikazani su privremeni demonstracijski podaci. Sustav još nije povezan s bazom.</p>
 
       <div className="filtri">
         <div className="polje">
@@ -68,6 +67,7 @@ function ParkiralistaStranica() {
                 <h2><Link to={`/parkiralista/${p.id}`}>{p.naziv}</Link></h2>
                 <p>{p.adresa}, {p.grad}</p>
                 <p>Radno vrijeme: {p.radi_od} – {p.radi_do}</p>
+                <p>Slobodno mjesta: {p.slobodno_mjesta} od {p.broj_mjesta}</p>
               </article>
             ))}
           </div>

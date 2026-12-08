@@ -54,9 +54,14 @@ main {
 }
 
 nav {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+nav span {
+  padding: 6px 10px;
 }
 
 nav a {
